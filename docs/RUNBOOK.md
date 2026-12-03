@@ -801,8 +801,21 @@ does not know: log the call.
 Every applicant list has **Excel** and **PDF** beside its description: a
 stage, a status, a search, or a list opened from Insights. The file holds the
 whole list, not just the page of fifty on screen, with the same columns
-(including last contacted) and a line saying what it is a list of. The Excel
-file has a second sheet, **About this list**, with the same and who took it.
+(including last contacted) and a line saying what it is a list of.
+
+The Excel file is laid out to work from. A title and two lines at the top
+say what the list is of, how many applicants it holds, and when and by whom
+it was taken. The columns are grouped under a green band: **Child**,
+**Parent / guardian** (name, mobile and email), **Second parent / guardian**
+(name, mobile and email, filled in once the family has registered, since
+the enquiry form asks for one parent), **Applied for** (campus, grade, the
+term or month they are starting, and the day they enquired) and **Where it
+stands**. The header and the child's name stay on screen while you scroll,
+every column has a filter, dates are real dates (they sort, and filter by
+month), and what needs attention or a family nobody has spoken to in a
+fortnight is in amber, as on screen. It prints landscape, one page wide,
+with the headers repeated on every page. The PDF shows the parent's mobile
+under their name.
 The Excel file takes up to 5,000 applicants and the PDF up to 1,000 (about
 80 printed pages); past that the file says how many were left out, so narrow
 the list or take the Excel file. A list opened from Insights over a long

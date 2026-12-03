@@ -1,13 +1,19 @@
-import { breakdownCsvRows, DIMENSIONS, groupBy, type Dimension, type FactRow } from "@/lib/analytics/breakdown";
+import { breakdownCsvRows, DIMENSION_LABELS, DIMENSIONS, groupBy, type Dimension, type FactRow } from "@/lib/analytics/breakdown";
 import { resolveRange } from "@/lib/analytics/ranges";
 import { toCsv } from "@/lib/enrolment/export";
+import { buildWorkbook } from "@/lib/enrolment/xlsx";
+import { formatDateRange, formatDateTime } from "@/lib/format-date";
 import { requireStaff } from "@/lib/staff/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** The breakdown table as CSV, with the same filters as the page. Counts only, no names. */
+/**
+ * The breakdown table as CSV or as an Excel workbook, with the same filters
+ * as the page. Counts only, no names. The workbook writes the counts as
+ * numbers and the conversion as a percentage, so they add up and sort.
+ */
 export async function GET(request: Request) {
   const ctx = await requireStaff("data.export");
   const sp = new URL(request.url).searchParams;
@@ -37,8 +43,35 @@ export async function GET(request: Request) {
     actor_label: ctx.profile.email,
     action: "analytics.exported",
     entity_type: "analytics",
-    after: { from, to, dim, campus_id: campus },
+    after: { from, to, dim, campus_id: campus, format: sp.get("format") === "xlsx" ? "xlsx" : "csv" },
   });
+  if (sp.get("format") === "xlsx") {
+    const { data: campusRow } = campus ? await ctx.supabase.from("v_accessible_campuses").select("name").eq("id", campus).maybeSingle() : { data: null };
+    const book = buildWorkbook([
+      {
+        name: "Analytics",
+        headers,
+        // The CSV's cells are text; here the counts are numbers and "12.5" is 12.5%.
+        rows: rows.map(([label, ...rest]) => [label, ...rest.slice(0, -1).map(Number), rest.at(-1) ? Number(rest.at(-1)) / 100 : ""]),
+        report: {
+          title: `Analytics: ${DIMENSION_LABELS[dim]}`,
+          notes: [
+            `${campusRow?.name ?? "All campuses"} · families who enquired ${formatDateRange(from, to)}`,
+            `Taken ${formatDateTime(new Date())} by ${ctx.profile.full_name || ctx.profile.email}`,
+          ],
+          columns: headers.map((_, i) => ({ kind: i === 0 ? "text" : i === headers.length - 1 ? "percent" : "integer" })),
+          freezeColumns: 1,
+        },
+      },
+    ]);
+    return new Response(new Uint8Array(book), {
+      headers: {
+        "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "content-disposition": `attachment; filename="hibiscus-analytics-${dim}-${from}-${to}.xlsx"`,
+        "cache-control": "private, no-store",
+      },
+    });
+  }
   return new Response(toCsv(headers, rows), {
     headers: {
       "content-type": "text/csv; charset=utf-8",

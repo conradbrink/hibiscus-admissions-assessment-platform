@@ -4,7 +4,9 @@ import { DIMENSION_LABELS } from "@/lib/analytics/breakdown";
 import { drillFrom, drillRows, drillTitle, groupLabel, type Drill } from "@/lib/analytics/drill-down";
 import { readFacts } from "@/lib/analytics/facts";
 import { resolveRange } from "@/lib/analytics/ranges";
+import type { CellValue, ColumnKind, MarkedValue, ReportColumn } from "@/lib/enrolment/xlsx";
 import { formatDate, formatDateRange, formatTime, schoolDaysBetween, toSchoolDateString } from "@/lib/format-date";
+import { prettyMobile } from "@/lib/phone";
 import { isScholarshipCode } from "@/lib/promotions/scholarship";
 import { formatMonth, startLabel } from "@/lib/start-month";
 import { FLAG_LABELS, type Flag } from "@/lib/summary/facts";
@@ -124,7 +126,7 @@ function waitingBefore(v: string | undefined): string | null {
 
 /** The columns the list and its downloads read; one string, as postgrest-js needs it to type the rows. */
 const LIST_SELECT =
-  "id, reference, child_first_name, child_last_name, status, next_action, next_action_due_at, created_at, owner_staff_id, requires_assessment, start_month, campuses(name), grades!applications_grade_id_fkey(name), intakes!applications_intake_id_fkey(label), contacts!applications_contact_id_fkey(first_name, last_name, email, families!contacts_family_id_fkey(last_contact_at)), staff_profiles!applications_owner_staff_id_fkey(full_name)";
+  "id, reference, child_first_name, child_last_name, status, next_action, next_action_due_at, created_at, owner_staff_id, requires_assessment, start_month, campuses(name), grades!applications_grade_id_fkey(name), intakes!applications_intake_id_fkey(label), contacts!applications_contact_id_fkey(first_name, last_name, email, mobile, families!contacts_family_id_fkey(last_contact_at)), staff_profiles!applications_owner_staff_id_fkey(full_name)";
 
 /**
  * The applicants the filters name, newest enquiry first, before any page is
@@ -174,8 +176,15 @@ export async function readDrill(supabase: Client, f: ListFilters): Promise<{ ids
   return { ids: drillRows(facts, f.drill).map((r) => r.application_id), facts, cut: Math.max(0, (count ?? facts.length) - facts.length) };
 }
 
-/** What a row needs beyond itself: the summary's attention flags, and whether the child holds a scholarship. */
-export type ListExtras = { flags: Map<string, Flag[]>; scholars: Set<string> };
+/** A parent as a download lists them: enough to ring, message or write to. */
+export type ListParent = { name: string; mobile: string; email: string };
+
+/**
+ * What a row needs beyond itself: the summary's attention flags, whether the
+ * child holds a scholarship and, for the downloads only, the second parent
+ * the family gave at registration (`loadSecondParents`).
+ */
+export type ListExtras = { flags: Map<string, Flag[]>; scholars: Set<string>; secondParents?: Map<string, ListParent> };
 
 const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
@@ -229,6 +238,34 @@ export async function loadListExtras(supabase: Client, ids: readonly string[]): 
   return { flags, scholars };
 }
 
+/**
+ * The second parent or guardian, where the family has registered and given
+ * one. An enquiry asks for a single parent, so before registration there is
+ * nobody here and the columns are left empty rather than guessed from the
+ * CRM. Read only for the downloads: the list on screen has no column for it.
+ */
+export async function loadSecondParents(supabase: Client, ids: readonly string[]): Promise<Map<string, ListParent>> {
+  const out = new Map<string, ListParent>();
+  const parts = await inParallel(slices(ids), async (part) => {
+    const { data, error } = await supabase
+      .from("registration_contacts")
+      .select("application_id, first_name, last_name, email, mobile")
+      .eq("kind", "secondary_guardian")
+      .eq("position", 1)
+      .in("application_id", part);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+  for (const c of parts.flat()) {
+    out.set(c.application_id, {
+      name: [c.first_name, c.last_name].filter(Boolean).join(" "),
+      mobile: c.mobile ? prettyMobile(c.mobile) : "",
+      email: c.email ?? "",
+    });
+  }
+  return out;
+}
+
 /** One applicant as the list and its downloads show them. */
 export type ApplicantLine = {
   id: string;
@@ -237,6 +274,10 @@ export type ApplicantLine = {
   childLastName: string;
   parentName: string;
   parentEmail: string;
+  /** "+267 71 234 567", spaced as the country writes it; empty when the family gave none. */
+  parentMobile: string;
+  /** From registration; null before it, and on the list on screen. */
+  secondParent: ListParent | null;
   campus: string;
   grade: string;
   /** The month where the campus takes children monthly, the term otherwise. */
@@ -270,6 +311,8 @@ export function toLine(r: ListRow, extras: ListExtras): ApplicantLine {
     childLastName: r.child_last_name,
     parentName: [contact?.first_name, contact?.last_name].filter(Boolean).join(" "),
     parentEmail: contact?.email ?? "",
+    parentMobile: contact?.mobile ? prettyMobile(contact.mobile) : "",
+    secondParent: extras.secondParents?.get(r.id) ?? null,
     campus: one(r.campuses)?.name ?? "",
     grade: one(r.grades)?.name ?? "",
     // The same answer the applicant page and the offer letter give, from the same helper.
@@ -321,48 +364,85 @@ export function describeList(f: ListFilters, names: ListNames = {}): string {
   return parts.filter(Boolean).join(", ");
 }
 
-/** The spreadsheet's columns: what the list shows, with names split so they sort. */
-export const SHEET_HEADERS = [
-  "Reference",
-  "Child first name",
-  "Child last name",
-  "Parent",
-  "Parent email",
-  "Campus",
-  "Grade",
-  "Starting",
-  "Status",
-  "Needs attention",
-  "Next action",
-  "Next action due",
-  "Owner",
-  "Last contacted",
-  "Enquired",
-] as const;
+/**
+ * The spreadsheet's columns, in the order somebody working down the list
+ * reads them: who the child is, who to ring and how, what they applied for
+ * and when, and where it stands. Names are split so they sort. The band over
+ * the headers (`SHEET_GROUPS`) names each run; the headers say it in full
+ * too, so a column copied out of the sheet still says what it is.
+ */
+const SHEET_COLUMNS = [
+  { group: "Child", header: "Reference" },
+  { group: "Child", header: "Child first name" },
+  { group: "Child", header: "Child last name" },
+  { group: "Parent / guardian", header: "Parent name" },
+  { group: "Parent / guardian", header: "Parent mobile" },
+  { group: "Parent / guardian", header: "Parent email" },
+  { group: "Second parent / guardian (from registration)", header: "Second parent name" },
+  { group: "Second parent / guardian (from registration)", header: "Second parent mobile" },
+  { group: "Second parent / guardian (from registration)", header: "Second parent email" },
+  { group: "Applied for", header: "Campus" },
+  { group: "Applied for", header: "Grade" },
+  { group: "Applied for", header: "Starting" },
+  { group: "Applied for", header: "Enquired", kind: "date" },
+  { group: "Where it stands", header: "Status" },
+  { group: "Where it stands", header: "Needs attention" },
+  { group: "Where it stands", header: "Next action" },
+  { group: "Where it stands", header: "Next action due", kind: "datetime" },
+  { group: "Where it stands", header: "Owner" },
+  { group: "Where it stands", header: "Last contacted", kind: "date" },
+] as const satisfies readonly { group: string; header: string; kind?: ColumnKind }[];
+
+export const SHEET_HEADERS = SHEET_COLUMNS.map((c) => c.header);
+
+/** The band over the headers: each group and how many columns it spans. */
+export const SHEET_GROUPS = SHEET_COLUMNS.reduce<{ label: string; span: number }[]>((out, c) => {
+  const prev = out.at(-1);
+  if (prev?.label === c.group) prev.span++;
+  else out.push({ label: c.group, span: 1 });
+  return out;
+}, []);
+
+/** How each column's cells read: the dates as dates, so they sort and filter by month. */
+export const SHEET_FORMATS: ReportColumn[] = SHEET_COLUMNS.map((c) => ({ kind: "kind" in c ? c.kind : "text" }));
+
+/** The columns kept on screen while scrolling right: the reference and the child's name. */
+export const SHEET_FROZEN = 3;
+
+const marked = (value: string): MarkedValue => ({ value, marked: true });
 
 /**
- * A line as spreadsheet cells. Dates are written `YYYY-MM-DD` in the school's
- * time so they sort as text, which is what every cell in the workbook is
- * (see `lib/enrolment/xlsx.ts` on why nothing is left for Excel to guess).
+ * A line as spreadsheet cells. Dates are written `YYYY-MM-DD` (and the due
+ * time `YYYY-MM-DD HH:MM`) in the school's own day, and the workbook writes
+ * them as real dates from exactly that, so a late-evening enquiry is not
+ * moved to the next day by anybody's clock (`lib/enrolment/xlsx.ts`). What
+ * the list on screen picks out in amber is picked out here too: something
+ * needing attention, and a family nobody has spoken to in a fortnight.
  */
-export function sheetCells(l: ApplicantLine): string[] {
+export function sheetCells(l: ApplicantLine, now: Date): CellValue[] {
   const due = l.nextActionDueAt ? `${toSchoolDateString(new Date(l.nextActionDueAt))} ${formatTime(l.nextActionDueAt)}` : "";
+  const contacted = l.lastContactAt ? toSchoolDateString(new Date(l.lastContactAt)) : "Never";
+  const attention = l.attention.join("; ");
   return [
     l.reference,
     l.childFirstName,
     l.childLastName,
     l.parentName,
+    l.parentMobile,
     l.parentEmail,
+    l.secondParent?.name ?? "",
+    l.secondParent?.mobile ?? "",
+    l.secondParent?.email ?? "",
     l.campus,
     l.grade,
     l.term ? `${l.starting} (${l.term})` : l.starting,
+    toSchoolDateString(new Date(l.enquiredAt)),
     l.statusLabel,
-    l.attention.join("; "),
+    attention ? marked(attention) : "",
     l.nextAction,
     due,
     l.owner ?? "",
-    l.lastContactAt ? toSchoolDateString(new Date(l.lastContactAt)) : "Never",
-    toSchoolDateString(new Date(l.enquiredAt)),
+    contactAge(l.lastContactAt, now).quiet ? marked(contacted) : contacted,
   ];
 }
 

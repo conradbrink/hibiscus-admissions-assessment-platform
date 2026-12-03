@@ -8,7 +8,11 @@ import {
   listFilters,
   listQuery,
   loadListExtras,
+  loadSecondParents,
   readDrill,
+  SHEET_FORMATS,
+  SHEET_FROZEN,
+  SHEET_GROUPS,
   SHEET_HEADERS,
   sheetCells,
   slices,
@@ -111,7 +115,10 @@ export async function GET(request: Request) {
     ]);
     campusName = campus?.name ?? null;
     intakeLabel = intake?.label ?? null;
-    extras = await loadListExtras(ctx.supabase, rows.map((r) => r.id));
+    const ids = rows.map((r) => r.id);
+    // The second parent is a column of the spreadsheet only; the printed report has no room for it.
+    const [base, secondParents] = await Promise.all([loadListExtras(ctx.supabase, ids), format === "xlsx" ? loadSecondParents(ctx.supabase, ids) : undefined]);
+    extras = { ...base, secondParents };
   } catch (e) {
     // A failed read must not become a short file. It would look finished, be
     // sent on, and the audit log would record a download of the wrong list.
@@ -138,16 +145,26 @@ export async function GET(request: Request) {
     }) as unknown as ReactElement<DocumentProps>;
     body = new Uint8Array(await renderToBuffer(element));
   } else {
-    const about: string[][] = [
-      ["List", description],
-      ["Applicants", lines.length < total ? `${total} (the first ${lines.length} are in this file; narrow the list to take the rest)` : String(total)],
-      ["Taken", formatDateTime(now)],
-      ["Taken by", takenBy],
-    ];
+    // What the list is of, how many and who took it, over the table where
+    // it is seen, rather than on a second sheet.
+    const count =
+      lines.length < total
+        ? `${total} applicants: the first ${lines.length} are in this file, so narrow the list to take the rest`
+        : `${total} ${total === 1 ? "applicant" : "applicants"}`;
     body = new Uint8Array(
       buildWorkbook([
-        { name: "Applicants", headers: SHEET_HEADERS, rows: lines.map(sheetCells) },
-        { name: "About this list", headers: ["", ""], rows: about },
+        {
+          name: "Applicants",
+          headers: SHEET_HEADERS,
+          rows: lines.map((l) => sheetCells(l, now)),
+          report: {
+            title: "Applicants",
+            notes: [description, `${count} · Taken ${formatDateTime(now)} by ${takenBy}`],
+            groups: SHEET_GROUPS,
+            columns: SHEET_FORMATS,
+            freezeColumns: SHEET_FROZEN,
+          },
+        },
       ])
     );
   }

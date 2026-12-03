@@ -2,7 +2,21 @@ import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { createElement, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import type { FactRow } from "@/lib/analytics/breakdown";
-import { contactAge, describeList, inParallel, listFilename, listFilters, SHEET_HEADERS, sheetCells, slices, toLine, type ListRow } from "@/lib/applicant-list";
+import {
+  contactAge,
+  describeList,
+  inParallel,
+  listFilename,
+  listFilters,
+  SHEET_FORMATS,
+  SHEET_FROZEN,
+  SHEET_GROUPS,
+  SHEET_HEADERS,
+  sheetCells,
+  slices,
+  toLine,
+  type ListRow,
+} from "@/lib/applicant-list";
 import { ApplicantListDocument, pageSlices, rowHeight } from "@/lib/documents/applicant-list-pdf";
 import { buildWorkbook } from "@/lib/enrolment/xlsx";
 import { readWorkbook } from "@/lib/xlsx-read";
@@ -25,7 +39,7 @@ function listRow(over: Partial<ListRow> = {}): ListRow {
     campuses: { name: "Bana Tlokweng" },
     grades: { name: "Pre-Kindergarten" },
     intakes: { label: "Term 1, 2027" },
-    contacts: { first_name: "Kagiso", last_name: "Moeti", email: "k.moeti@example.com", families: { last_contact_at: "2026-10-02T21:00:00Z" } },
+    contacts: { first_name: "Kagiso", last_name: "Moeti", email: "k.moeti@example.com", mobile: "+26771234567", families: { last_contact_at: "2026-10-02T21:00:00Z" } },
     staff_profiles: { full_name: "Conrad Brink" },
     ...over,
   } as ListRow;
@@ -105,6 +119,8 @@ describe("an applicant as a line", () => {
     const l = toLine(listRow(), { flags: new Map([["a1", [{ kind: "offer_expiring", label: "", evidence: "" }, { kind: "waiting_on_school", label: "", evidence: "" }]]]), scholars: new Set() });
     expect(l).toMatchObject({
       parentName: "Kagiso Moeti",
+      parentMobile: "+267 71 234 567",
+      secondParent: null,
       campus: "Bana Tlokweng",
       grade: "Pre-Kindergarten",
       starting: "Term 1, 2027",
@@ -128,15 +144,40 @@ describe("an applicant as a line", () => {
   });
 
   it("fills every spreadsheet column, with dates in the school's own day", () => {
-    const cells = sheetCells(toLine(listRow(), NO_EXTRAS));
+    const cells = sheetCells(toLine(listRow(), NO_EXTRAS), NOW);
     expect(cells).toHaveLength(SHEET_HEADERS.length);
     // 23:30 UTC on the 30th is half past one on the 1st in Gaborone.
     expect(cells[SHEET_HEADERS.indexOf("Enquired")]).toBe("2026-10-01");
     expect(cells[SHEET_HEADERS.indexOf("Next action due")]).toBe("2026-10-20 15:30");
     expect(cells[SHEET_HEADERS.indexOf("Child last name")]).toBe("Moeti");
-    // 21:00 UTC on the 2nd is 23:00 the same day in Gaborone.
+    // 21:00 UTC on the 2nd is 23:00 the same day in Gaborone, twelve days before NOW: not yet quiet.
     expect(cells[SHEET_HEADERS.indexOf("Last contacted")]).toBe("2026-10-02");
-    expect(sheetCells({ ...toLine(listRow(), NO_EXTRAS), lastContactAt: null })[SHEET_HEADERS.indexOf("Last contacted")]).toBe("Never");
+  });
+
+  it("gives the parent's mobile and email, and the second parent once the family has registered", () => {
+    const secondParents = new Map([["a1", { name: "Lesego Moeti", mobile: "+27 82 123 4567", email: "lesego@example.com" }]]);
+    const cells = sheetCells(toLine(listRow(), { ...NO_EXTRAS, secondParents }), NOW);
+    const at = (h: (typeof SHEET_HEADERS)[number]) => cells[SHEET_HEADERS.indexOf(h)];
+    expect([at("Parent name"), at("Parent mobile"), at("Parent email")]).toEqual(["Kagiso Moeti", "+267 71 234 567", "k.moeti@example.com"]);
+    expect([at("Second parent name"), at("Second parent mobile"), at("Second parent email")]).toEqual(["Lesego Moeti", "+27 82 123 4567", "lesego@example.com"]);
+    // Before registration there is nobody, and nothing is guessed.
+    const before = sheetCells(toLine(listRow({ contacts: { first_name: "A", last_name: "B", email: "a@b.c", mobile: null, families: null } } as Partial<ListRow>), NO_EXTRAS), NOW);
+    expect(before[SHEET_HEADERS.indexOf("Parent mobile")]).toBe("");
+    expect(before[SHEET_HEADERS.indexOf("Second parent name")]).toBe("");
+  });
+
+  it("picks out in amber what the screen does: something needing attention, and a fortnight without a word", () => {
+    const l = toLine(listRow(), { ...NO_EXTRAS, flags: new Map([["a1", [{ kind: "offer_expiring", label: "", evidence: "" }]]]) });
+    const cells = sheetCells(l, NOW);
+    expect(cells[SHEET_HEADERS.indexOf("Needs attention")]).toEqual({ value: "Offer expiring", marked: true });
+    expect(sheetCells({ ...l, lastContactAt: null }, NOW)[SHEET_HEADERS.indexOf("Last contacted")]).toEqual({ value: "Never", marked: true });
+    expect(sheetCells({ ...l, lastContactAt: "2026-09-20T08:00:00Z" }, NOW)[SHEET_HEADERS.indexOf("Last contacted")]).toEqual({ value: "2026-09-20", marked: true });
+  });
+
+  it("groups the columns under a band that covers every one of them", () => {
+    expect(SHEET_GROUPS.reduce((n, g) => n + g.span, 0)).toBe(SHEET_HEADERS.length);
+    expect(SHEET_GROUPS.map((g) => g.label)).toEqual(["Child", "Parent / guardian", "Second parent / guardian (from registration)", "Applied for", "Where it stands"]);
+    expect(SHEET_FORMATS).toHaveLength(SHEET_HEADERS.length);
   });
 });
 
@@ -190,11 +231,27 @@ describe("the downloads", () => {
     expect(pageSlices([])).toEqual([[]]);
   });
 
-  it("open in a spreadsheet as the same rows", () => {
+  it("open in a spreadsheet as the same rows, under the title, with the dates as dates", () => {
     const lines = [toLine(listRow(), NO_EXTRAS), toLine(listRow({ id: "a2", reference: "HBS-2026-00043", child_first_name: "Thato" }), NO_EXTRAS)];
-    const [sheet] = readWorkbook(buildWorkbook([{ name: "Applicants", headers: SHEET_HEADERS, rows: lines.map(sheetCells) }]));
-    expect(sheet.rows[0]).toEqual([...SHEET_HEADERS]);
-    expect(sheet.rows.slice(1).map((r) => r[0])).toEqual(["HBS-2026-00042", "HBS-2026-00043"]);
+    const [sheet] = readWorkbook(
+      buildWorkbook([
+        {
+          name: "Applicants",
+          headers: SHEET_HEADERS,
+          rows: lines.map((l) => sheetCells(l, NOW)),
+          report: { title: "Applicants", notes: ["Offer sent", "2 applicants"], groups: SHEET_GROUPS, columns: SHEET_FORMATS, freezeColumns: SHEET_FROZEN },
+        },
+      ])
+    );
+    expect(sheet.rows[0]).toEqual(["Applicants"]);
+    const header = sheet.rows.findIndex((r) => r[0] === "Reference");
+    expect(sheet.rows[header]).toEqual([...SHEET_HEADERS]);
+    const body = sheet.rows.slice(header + 1);
+    expect(body.map((r) => r[0])).toEqual(["HBS-2026-00042", "HBS-2026-00043"]);
+    // Written as Excel dates and read back as the same day.
+    expect(body[0][SHEET_HEADERS.indexOf("Enquired")]).toBe("2026-10-01");
+    expect(body[0][SHEET_HEADERS.indexOf("Next action due")]).toBe("2026-10-20");
+    expect(body[0][SHEET_HEADERS.indexOf("Parent mobile")]).toBe("+267 71 234 567");
   });
 
   it("print as a PDF, over several pages, and when the list is empty", async () => {

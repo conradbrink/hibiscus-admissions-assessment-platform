@@ -79,7 +79,7 @@ const linesOf = (text: string, fit: number) => (text ? Math.ceil(text.length / f
 export function rowHeight(l: ApplicantLine): number {
   const lines = Math.max(
     2,
-    linesOf(l.parentName, FITS.parent) + linesOf(l.parentEmail, FITS.parent),
+    linesOf(l.parentName, FITS.parent) + linesOf(l.parentMobile, FITS.parent) + linesOf(l.parentEmail, FITS.parent),
     linesOf([l.campus, l.grade].filter(Boolean).join(" · "), FITS.campus),
     linesOf(l.statusLabel, FITS.status) + linesOf(l.attention.join(" · "), FITS.status),
     linesOf(l.nextAction, FITS.next) + (l.nextActionDueAt ? 1 : 0)
@@ -115,6 +115,7 @@ function Row({ l, taken }: { l: ApplicantLine; taken: Date }) {
       </View>
       <View style={cell(1)}>
         <Text>{l.parentName || "—"}</Text>
+        {l.parentMobile ? <Text style={s.sub}>{l.parentMobile}</Text> : null}
         {l.parentEmail ? <Text style={s.sub}>{l.parentEmail}</Text> : null}
       </View>
       <Text style={cell(2)}>{[l.campus, l.grade].filter(Boolean).join(" · ") || "—"}</Text>
