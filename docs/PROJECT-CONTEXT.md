@@ -890,8 +890,14 @@ which families it is, then take that list into a report.
   Excel stops at 5,000 and the PDF at 1,000, each saying how many it left
   out. A drill whose facts read was cut short (the 5,000 cap or PostgREST's
   row limit, found from the read's count) says so on the list and in the
-  file. Excel is the hand-rolled writer in `lib/enrolment/xlsx.ts`, every
-  cell text, dates `YYYY-MM-DD` so they sort.
+  file. Excel is the hand-rolled writer in `lib/enrolment/xlsx.ts` with a
+  `report` layout: title and notes, a band of column groups, a frozen
+  header, filters, banded rows, print set-up, and dates written as real
+  dates from the school-day `YYYY-MM-DD` the line gives, so no clock moves
+  them. The parent's mobile is on every line; the second parent is read
+  from `registration_contacts` for the spreadsheet only (`loadSecondParents`).
+  An import file (Ed-admin) passes no `report` and is written exactly as
+  before: no styles part, headers on the first row.
 - **The PDF is laid out a page at a time.** react-pdf's time to break one
   long page grows with the square of its rows (1,200 rows took 112s), so
   `lib/documents/applicant-list-pdf.tsx` slices the rows into pages itself,
@@ -1155,8 +1161,10 @@ and every item names one, but moving stock between them (the `transfer`
 movement type) is not built. There is no offline mode or service worker: a
 checkout is real once the database has it, and the app says so when it
 cannot reach the server. Barcodes and QR codes are for a later version. The
-`.xlsx` download writes every cell as text, as the Ed-admin writer does; the
-CSV opens in Excel with numbers as numbers.
+`.xlsx` download is laid out as a report (title, the period and filters,
+money to two places, the total ruled off and kept out of the filter); the
+CSV opens in Excel with numbers as numbers. Insights' breakdown downloads
+the same way, as Excel or CSV.
 
 ### The pre-schools' free trial week
 

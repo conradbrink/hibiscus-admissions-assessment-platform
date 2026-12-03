@@ -139,13 +139,18 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       description={`${campusName ?? "All campuses"} · families who enquired ${formatDateRange(from, to)}${prevError ? ". The period before could not be read, so nothing is compared." : `, compared with ${formatDateRange(prev.from, prev.to)}.`}`}
       viewActions={
         can(permissions, "data.export") ? (
-          <a
-            href={`/staff/analytics/export?${new URLSearchParams({ from, to, ...(sp.campus ? { campus: sp.campus } : {}), dim })}`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Download className="size-3.5" aria-hidden />
-            Export CSV
-          </a>
+          <span className="flex items-center gap-1">
+            {(["xlsx", "csv"] as const).map((format) => (
+              <a
+                key={format}
+                href={`/staff/analytics/export?${new URLSearchParams({ from, to, ...(sp.campus ? { campus: sp.campus } : {}), dim, format })}`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Download className="size-3.5" aria-hidden />
+                {format === "xlsx" ? "Excel" : "CSV"}
+              </a>
+            ))}
+          </span>
         ) : null
       }
     />
