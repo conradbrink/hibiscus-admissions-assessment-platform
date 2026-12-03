@@ -56,7 +56,8 @@ export async function GET(request: Request) {
         report: {
           title: `Analytics: ${DIMENSION_LABELS[dim]}`,
           notes: [
-            `${campusRow?.name ?? "All campuses"} · families who enquired ${formatDateRange(from, to)}`,
+            // Filtered to a campus whose name could not be read, it is still one campus, never "All campuses".
+            `${campus ? (campusRow?.name ?? "One campus") : "All campuses"} · families who enquired ${formatDateRange(from, to)}`,
             `Taken ${formatDateTime(new Date())} by ${ctx.profile.full_name || ctx.profile.email}`,
           ],
           columns: headers.map((_, i) => ({ kind: i === 0 ? "text" : i === headers.length - 1 ? "percent" : "integer" })),
