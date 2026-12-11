@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FunnelT0Field } from "@/components/parent/funnel-beacon";
 import type { EntryRoute } from "@/lib/supabase/types";
 import { HEARD_FROM_OPTIONS } from "@/lib/heard-from";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export type EnquiryFormState = {
   error?: string;
@@ -38,7 +39,7 @@ export type EnquiryFormState = {
 
 export type EnquiryFormProps = {
   route: EntryRoute;
-  campuses: Array<{ id: string; name: string; descriptor: string | null }>;
+  campuses: Array<{ id: string; name: string; descriptor: string | null; country?: string | null }>;
   /** Shown only while a deal with a code is running, so the form stays eight fields the rest of the year. */
   promoCodesLive?: boolean;
   action: (state: EnquiryFormState, formData: FormData) => Promise<EnquiryFormState>;
@@ -186,12 +187,7 @@ export function EnquiryForm({ route, campuses, promoCodesLive = false, action }:
             <option value="" disabled>
               Choose a campus
             </option>
-            {campuses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-                {c.descriptor ? ` — ${c.descriptor}` : ""}
-              </option>
-            ))}
+            <CampusOptions campuses={campuses} label={(c) => (c.descriptor ? `${c.name} — ${c.descriptor}` : c.name)} />
           </NativeSelect>
         </Field>
         {/* Asked here, before a time is chosen, so the sitting can be

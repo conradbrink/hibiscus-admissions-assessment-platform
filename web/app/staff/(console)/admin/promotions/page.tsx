@@ -9,6 +9,7 @@ import { HEARD_FROM_OPTIONS } from "@/lib/heard-from";
 import { requireStaff } from "@/lib/staff/session";
 import type { PromotionEffectRow, PromotionRow } from "@/lib/supabase/types";
 import { deletePromotion, savePromotion } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 type Lists = {
   campuses: Array<{ id: string; name: string }>;
@@ -111,7 +112,7 @@ function PromotionForm({ promo, effects, lists, redemptions }: { promo: Promotio
       <fieldset className="space-y-2">
         <legend className="text-xs font-semibold uppercase text-muted-foreground">Who qualifies (leave blank for everyone)</legend>
         <div className="grid gap-2 md:grid-cols-4">
-          <NativeSelect name="campusId" defaultValue={promo?.campus_id ?? ""} className="h-8 md:h-8"><option value="">Any campus</option>{lists.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+          <NativeSelect name="campusId" defaultValue={promo?.campus_id ?? ""} className="h-8 md:h-8"><option value="">Any campus</option><CampusOptions campuses={lists.campuses} /></NativeSelect>
           <NativeSelect name="academicYearId" defaultValue={promo?.academic_year_id ?? ""} className="h-8 md:h-8"><option value="">Any academic year</option>{lists.years.map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}</NativeSelect>
           <NativeSelect name="gradeSortMin" defaultValue={promo?.grade_sort_min ?? ""} className="h-8 md:h-8"><option value="">From any grade</option>{lists.grades.map((g) => <option key={g.sort_order} value={g.sort_order}>From {g.name}</option>)}</NativeSelect>
           <NativeSelect name="gradeSortMax" defaultValue={promo?.grade_sort_max ?? ""} className="h-8 md:h-8"><option value="">To any grade</option>{lists.grades.map((g) => <option key={g.sort_order} value={g.sort_order}>To {g.name}</option>)}</NativeSelect>
@@ -132,7 +133,7 @@ export default async function PromotionsPage() {
     supabase.from("promotions").select("*").order("is_active", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("promotion_effects").select("*").order("position"),
     supabase.from("application_promotions").select("promotion_id"),
-    supabase.from("campuses").select("id, name").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, country").eq("is_active", true).order("sort_order"),
     supabase.from("academic_years").select("id, label").order("starts_on", { ascending: false }),
     supabase.from("grades").select("name, sort_order").eq("is_active", true).order("sort_order"),
   ]);

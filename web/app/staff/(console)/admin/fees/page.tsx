@@ -10,6 +10,7 @@ import { formatMoney } from "@/lib/money";
 import { requireStaff } from "@/lib/staff/session";
 import { Textarea } from "@/components/ui/textarea";
 import { createSchedule, deleteSchedule, saveBankInstructions, saveSchedule } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /**
  * What an offer shows and what a parent pays to secure a place.
@@ -33,7 +34,7 @@ export default async function FeesPage({
   const sp = await searchParams;
 
   const [{ data: campuses }, { data: years }, { data: grades }, { data: bank }] = await Promise.all([
-    supabase.from("campuses").select("id, name, currency").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, currency, country").eq("is_active", true).order("sort_order"),
     supabase.from("academic_years").select("id, label, is_current, starts_on").order("starts_on", { ascending: false }),
     supabase.from("grades").select("name, sort_order").eq("is_active", true).order("sort_order"),
     supabase.from("bank_instructions").select("*").order("currency"),
@@ -76,9 +77,7 @@ export default async function FeesPage({
           <Label htmlFor="campus" className="text-xs">Campus</Label>
           <NativeSelect id="campus" name="campus" defaultValue={sp.campus ?? ""} className="w-48">
             <option value="">Every campus</option>
-            {(campuses ?? []).map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
+            <CampusOptions campuses={campuses ?? []} />
           </NativeSelect>
         </div>
         <div className="space-y-1">
@@ -103,7 +102,7 @@ export default async function FeesPage({
           <p className="mt-1 text-xs text-muted-foreground">Who it covers, not what it charges — the fees go on it afterwards.</p>
         </div>
         <NativeSelect name="campusId" required defaultValue={sp.campus ?? ""}>
-          {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name} ({c.currency})</option>)}
+          <CampusOptions campuses={campuses ?? []} label={(c) => `${c.name} (${c.currency})`} />
         </NativeSelect>
         <NativeSelect name="academicYearId" required defaultValue={yearFilter?.id ?? ""}>
           {(years ?? []).map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}
@@ -152,9 +151,7 @@ export default async function FeesPage({
                     <label className="text-xs">
                       <span className="mb-1 block text-muted-foreground">Campus</span>
                       <NativeSelect name="campusId" defaultValue={s.campus_id} required>
-                        {(campuses ?? []).map((c) => (
-                          <option key={c.id} value={c.id}>{c.name} ({c.currency})</option>
-                        ))}
+                        <CampusOptions campuses={campuses ?? []} label={(c) => `${c.name} (${c.currency})`} />
                       </NativeSelect>
                     </label>
                     <label className="text-xs">

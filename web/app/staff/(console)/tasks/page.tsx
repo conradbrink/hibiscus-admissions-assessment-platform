@@ -9,6 +9,7 @@ import { can } from "@/lib/permissions";
 import { requireStaff } from "@/lib/staff/session";
 import { assignTask } from "../applications/[id]/actions";
 import { createTask, markTaskDone, reopenTask } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -47,7 +48,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const [{ data: tasks }, { data: staff }, { data: campuses }] = await Promise.all([
     query,
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
 
   const tab = (key: string | undefined, label: string) => (
@@ -77,7 +78,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <div className="grid gap-2 sm:grid-cols-4">
               <NativeSelect name="campusId" defaultValue="" required aria-label="Which campus">
                 <option value="" disabled>Which campus</option>
-                {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                <CampusOptions campuses={campuses ?? []} />
               </NativeSelect>
               <NativeSelect name="assigneeStaffId" defaultValue="" aria-label="Who it is for">
                 {/* Left blank, the database gives it to the campus owner

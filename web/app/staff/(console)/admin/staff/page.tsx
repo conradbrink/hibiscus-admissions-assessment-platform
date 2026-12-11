@@ -23,7 +23,7 @@ export default async function StaffAdminPage() {
       supabase.from("role_permissions").select("*"),
       supabase.from("staff_roles").select("*"),
       supabase.from("staff_campuses").select("*"),
-      supabase.from("campuses").select("id, name").eq("is_active", true).order("sort_order"),
+      supabase.from("campuses").select("id, name, country").eq("is_active", true).order("sort_order"),
     ]);
   // Whether each person has accepted their invitation lives in auth, which
   // only the service role can read. This page is already limited to

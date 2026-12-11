@@ -28,7 +28,7 @@ export default async function NewApplicantPage() {
   const moveTargets = moveTargetsFor("new_enquiry", permissions);
   const today = toSchoolDateString(new Date());
   const [{ data: campuses }, { data: grades }, { data: intakes }, { data: offered }] = await Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name, intake_cadence").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, intake_cadence, country").order("sort_order"),
     supabase.from("grades").select("id, name, sort_order").eq("is_active", true).order("sort_order"),
     // Every open term, past starts included. `offerableIntakes` decides which
     // are still joinable — a date cutoff here quietly removed the term the
@@ -124,7 +124,7 @@ export default async function NewApplicantPage() {
               <legend className="text-sm font-semibold">The place</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 <PlacePicker
-                  campuses={(campuses ?? []).map((c) => ({ id: c.id, name: c.name, cadence: c.intake_cadence }))}
+                  campuses={(campuses ?? []).map((c) => ({ id: c.id, name: c.name, cadence: c.intake_cadence, country: c.country }))}
                   intakes={joinable.map((i) => ({ id: i.id, label: i.label }))}
                   months={monthChoices(today)}
                 />

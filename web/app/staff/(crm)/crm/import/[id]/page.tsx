@@ -10,6 +10,7 @@ import { formatDate, formatDateTime } from "@/lib/format-date";
 import { requireStaff } from "@/lib/staff/session";
 import type { CrmImportKind } from "@/lib/supabase/types";
 import { cancelImport, confirmImport } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const KIND_LABELS: Record<CrmImportKind, string> = {
   ed_admin_parents: "Ed-admin parents",
@@ -64,7 +65,7 @@ export default async function ImportPreviewPage({ params }: { params: Promise<{ 
   if (!imp) notFound();
   const [{ data: rows }, { data: campuses }] = await Promise.all([
     supabase.from("crm_import_rows").select("*, families!crm_import_rows_duplicate_family_id_fkey(display_name, family_code)").eq("import_id", id).order("row_no"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
   const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
   const tone = (s: string) => (s === "valid" || s === "imported" ? "success" : s === "duplicate" ? "warning" : s === "skipped" ? "muted" : "destructive");
@@ -86,7 +87,7 @@ export default async function ImportPreviewPage({ params }: { params: Promise<{ 
         <input type="hidden" name="importId" value={id} />
         {students ? null : (
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus for {edAdmin ? "these families" : "rows that name none"}</span>
-            <NativeSelect name="defaultCampusId" defaultValue={imp.campus_id ?? ""} className="w-64"><option value="">{edAdmin ? "Choose a campus" : "Each row must say"}</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+            <NativeSelect name="defaultCampusId" defaultValue={imp.campus_id ?? ""} className="w-64"><option value="">{edAdmin ? "Choose a campus" : "Each row must say"}</option><CampusOptions campuses={campuses ?? []} /></NativeSelect>
           </label>
         )}
       </ActionForm>

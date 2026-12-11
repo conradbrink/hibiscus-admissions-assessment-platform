@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format-date";
 import { STUDENT_STATUS_LABELS, STUDENT_STATUS_TONE, studentName } from "@/lib/students/labels";
 import { requireStaff } from "@/lib/staff/session";
 import type { StudentStatus } from "@/lib/supabase/types";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -27,7 +28,7 @@ export default async function StudentsPage({
   const params = await searchParams;
 
   const [{ data: campuses }, { data: families }] = await Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name").order("name"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("families").select("id, family_code"),
   ]);
 
@@ -78,9 +79,7 @@ export default async function StudentsPage({
           <span className="mb-1 block text-muted-foreground">Campus</span>
           <select name="campus" defaultValue={params.campus ?? ""} className="h-9 rounded-md border border-border bg-background px-2 text-sm">
             <option value="">Every campus</option>
-            {(campuses ?? []).map((c) => (
-              <option key={c.id} value={c.id!}>{c.name}</option>
-            ))}
+            <CampusOptions campuses={campuses ?? []} />
           </select>
         </label>
         <label className="text-xs">

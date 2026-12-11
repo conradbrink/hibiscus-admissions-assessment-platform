@@ -47,7 +47,7 @@ export default async function CrmDashboardPage({ searchParams }: { searchParams:
 
   const [{ data: countsRaw }, { data: campuses }, { data: myTasks }, { data: summary }, { data: types }, { data: followUps }] = await Promise.all([
     supabase.rpc("crm_dashboard_counts", { p_campus_id: campus }),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase
       .from("tasks")
       .select("id, title, due_at, priority, student_id, application_id, students(family_id)")

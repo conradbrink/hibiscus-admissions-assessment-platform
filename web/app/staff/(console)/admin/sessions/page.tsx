@@ -8,6 +8,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { daysAgoDateString, formatDateLong, formatTime, toSchoolDateString, SCHOOL_TIMEZONE } from "@/lib/format-date";
 import { requireStaff } from "@/lib/staff/session";
 import { createSessions, deleteSession, setPublished, updateSession } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -51,7 +52,7 @@ export default async function SessionsAdminPage({
 
   const [{ data: sessions }, { data: campuses }, { data: grades }, { data: staff }] = await Promise.all([
     query,
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("grades").select("id, name, sort_order").eq("is_active", true).order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
   ]);
@@ -98,7 +99,7 @@ export default async function SessionsAdminPage({
           <Label htmlFor="campus" className="text-xs">Campus</Label>
           <NativeSelect id="campus" name="campus" defaultValue={filters.campus ?? ""} className="h-9">
             <option value="">Every campus</option>
-            {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <CampusOptions campuses={campuses ?? []} />
           </NativeSelect>
         </div>
         <div className="space-y-1">
@@ -128,7 +129,7 @@ export default async function SessionsAdminPage({
             </NativeSelect></div>
           <div className="space-y-1"><Label htmlFor="campusId">Campus</Label>
             <NativeSelect id="campusId" name="campusId" required>
-              {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              <CampusOptions campuses={campuses ?? []} />
             </NativeSelect></div>
           <div className="space-y-1"><Label htmlFor="date">Date</Label><Input id="date" name="date" type="date" defaultValue={toSchoolDateString(new Date())} required /></div>
           <div className="space-y-1"><Label htmlFor="startTime">Start</Label><Input id="startTime" name="startTime" type="time" defaultValue="08:00" required /></div>

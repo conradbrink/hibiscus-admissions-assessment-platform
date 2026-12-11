@@ -10,6 +10,7 @@ import { pct } from "@/lib/analytics/breakdown";
 import { forecast, historicalRates, OPEN_STAGES, type ForecastLine, type Stage } from "@/lib/analytics/forecast";
 import { daysAgoDateString } from "@/lib/format-date";
 import { requireStaff } from "@/lib/staff/session";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 type Search = { year?: string; campus?: string };
 
@@ -43,7 +44,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
   );
   const [{ data: years }, { data: campuses }] = await Promise.all([
     supabase.from("academic_years").select("id, label, is_current, starts_on").order("starts_on", { ascending: false }).limit(6),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
   const year = (years ?? []).find((y) => y.id === sp.year) ?? (years ?? []).find((y) => y.is_current) ?? years?.[0] ?? null;
   if (!year) return header("No academic year is set up yet.");
@@ -96,7 +97,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
         </NativeSelect>
         <NativeSelect name="campus" defaultValue={sp.campus ?? ""} className="w-44">
           <option value="">All campuses</option>
-          {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <CampusOptions campuses={campuses ?? []} />
         </NativeSelect>
         <Button type="submit" size="lg" variant="secondary">Show</Button>
       </form>

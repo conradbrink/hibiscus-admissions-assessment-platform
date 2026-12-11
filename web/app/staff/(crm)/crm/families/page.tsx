@@ -36,7 +36,7 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
   };
   const [list, { data: campuses }, { data: grades }, { data: staff }, { data: types }] = await Promise.all([
     listFamilies(supabase, filters),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("grades").select("id, name").eq("is_active", true).order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
     supabase.from("opportunity_types").select("code, name").eq("is_active", true).order("sort_order"),

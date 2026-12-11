@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { requireStaff } from "@/lib/staff/session";
 import { activateRuleset, addRule, deleteRule, deleteRuleset, saveRuleset } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export default async function RulesetPage({ params }: { params: Promise<{ rulesetId: string }> }) {
   const { rulesetId } = await params;
@@ -17,7 +18,7 @@ export default async function RulesetPage({ params }: { params: Promise<{ rulese
     supabase.from("subjects").select("id, name").order("sort_order"),
     supabase.from("competencies").select("id, name").eq("is_active", true).order("sort_order"),
     supabase.from("grades").select("name, sort_order").eq("is_active", true).order("sort_order"),
-    supabase.from("campuses").select("id, name").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, country").eq("is_active", true).order("sort_order"),
   ]);
   if (!ruleset) notFound();
   const draft = ruleset.status === "draft";
@@ -46,7 +47,7 @@ export default async function RulesetPage({ params }: { params: Promise<{ rulese
           <Input name="name" defaultValue={ruleset.name} required className="md:col-span-2" />
           <NativeSelect name="gradeSortMin" defaultValue={ruleset.grade_sort_min ?? ""}><option value="">From any grade</option>{(grades ?? []).map((g) => <option key={g.sort_order} value={g.sort_order}>From {g.name}</option>)}</NativeSelect>
           <NativeSelect name="gradeSortMax" defaultValue={ruleset.grade_sort_max ?? ""}><option value="">To any grade</option>{(grades ?? []).map((g) => <option key={g.sort_order} value={g.sort_order}>To {g.name}</option>)}</NativeSelect>
-          <NativeSelect name="campusId" defaultValue={ruleset.campus_id ?? ""}><option value="">Every campus</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</NativeSelect>
+          <NativeSelect name="campusId" defaultValue={ruleset.campus_id ?? ""}><option value="">Every campus</option><CampusOptions campuses={campuses ?? []} label={(c) => `${c.name} only`} /></NativeSelect>
           <Input name="description" defaultValue={ruleset.description ?? ""} placeholder="Why these thresholds" className="md:col-span-5" />
         </ActionForm>
       ) : null}

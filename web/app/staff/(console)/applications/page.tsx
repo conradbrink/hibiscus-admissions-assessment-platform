@@ -17,6 +17,7 @@ import { requireStaff } from "@/lib/staff/session";
 import type { ApplicationStatus } from "@/lib/supabase/types";
 import { STATUS_LABELS } from "@/lib/workflow/states";
 import { OUTSIDE_STAGES, stageOf } from "@/lib/workflow/stages";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const PAGE = 50;
 
@@ -42,7 +43,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   // The page's other reads do not depend on the drill, so they start now
   // rather than waiting behind its facts.
   const others = Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     loadAdmissionsHeaderData(supabase, userId),
     supabase.from("intakes").select("id, label, starts_on").order("starts_on"),
     // The months children are actually starting, rather than every month a
@@ -182,9 +183,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         <Input name="q" placeholder="Search name or reference" defaultValue={sp.q ?? ""} className="w-56" />
         <NativeSelect name="campus" defaultValue={sp.campus ?? ""} className="w-44">
           <option value="">All campuses</option>
-          {(campuses ?? []).map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
+          <CampusOptions campuses={campuses ?? []} />
         </NativeSelect>
         <NativeSelect name="intake" defaultValue={sp.intake ?? ""} className="w-40">
           <option value="">Any term</option>

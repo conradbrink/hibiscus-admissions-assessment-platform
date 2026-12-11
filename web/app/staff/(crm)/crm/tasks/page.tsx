@@ -43,7 +43,7 @@ export default async function CrmTasksPage({ searchParams }: { searchParams: Pro
   const [{ data: tasksRaw }, { data: staff }, { data: campuses }] = await Promise.all([
     q,
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
   const withFamily = (tasksRaw ?? []).map((t) => ({ ...t, familyId: one(t.students)?.family_id ?? one(one(t.applications)?.contacts)?.family_id ?? null }));
   const tasks = sp.family ? withFamily.filter((t) => t.familyId === sp.family) : withFamily;

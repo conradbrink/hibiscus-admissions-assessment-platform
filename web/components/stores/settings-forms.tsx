@@ -10,6 +10,7 @@ import { useStoresAction } from "@/components/stores/use-stores-action";
 import { inviteStoresUser, reactivateItem, saveNamed, setStoresRole } from "@/app/staff/(stores)/stores/settings/actions";
 import { updateEmployee, addEmployee } from "@/app/staff/(stores)/stores/settings/employees/actions";
 import type { StoresActionState } from "@/lib/stores/server";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 function Feedback({ state }: { state: StoresActionState }) {
   if (state.error) return <p className="text-sm text-destructive" role="alert">{state.error}</p>;
@@ -77,7 +78,7 @@ export function EmployeeEditor({
         <Label htmlFor={`${p}-campus`}>Campus (optional)</Label>
         <NativeSelect id={`${p}-campus`} name="campusId" defaultValue={employee?.campus_id ?? ""}>
           <option value="">None</option>
-          {campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <CampusOptions campuses={campuses} />
         </NativeSelect>
       </div>
       <div className="space-y-1.5"><Label htmlFor={`${p}-number`}>Employee number (optional)</Label><Input id={`${p}-number`} name="employeeNumber" defaultValue={employee?.employee_number ?? ""} maxLength={40} /></div>

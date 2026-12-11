@@ -15,7 +15,7 @@ export default async function SegmentsPage() {
   const canWrite = can(permissions, "crm.campaigns.write");
   const [{ data: segments }, { data: campuses }, { data: grades }, { data: staff }] = await Promise.all([
     supabase.from("segments").select("*, campuses(name), staff_profiles!segments_created_by_fkey(full_name)").order("name"),
-    supabase.from("campuses").select("id, name"),
+    supabase.from("campuses").select("id, name, country"),
     supabase.from("grades").select("id, name"),
     supabase.from("staff_profiles").select("id, full_name"),
   ]);

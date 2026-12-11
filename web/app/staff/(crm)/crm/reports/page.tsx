@@ -12,7 +12,7 @@ import { requireStaff } from "@/lib/staff/session";
 export default async function ReportsPage() {
   const { supabase } = await requireStaff("crm.export");
   const [{ data: campuses }, { data: segments }, { data: campaigns }, { data: types }] = await Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("segments").select("id, name").order("name"),
     supabase.from("campaigns").select("id, name").order("created_at", { ascending: false }).limit(50),
     supabase.from("opportunity_types").select("code, name").eq("is_active", true).order("sort_order"),

@@ -8,6 +8,7 @@ import { CHANNEL_LABELS, familyName } from "@/lib/crm/labels";
 import { HEARD_FROM_OPTIONS } from "@/lib/heard-from";
 import { requireStaff } from "@/lib/staff/session";
 import { updateFamily } from "../../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export default async function EditFamilyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,7 +16,7 @@ export default async function EditFamilyPage({ params }: { params: Promise<{ id:
   const [{ data: family }, { data: contacts }, { data: campuses }, { data: staff }] = await Promise.all([
     supabase.from("families").select("*").eq("id", id).maybeSingle(),
     supabase.from("contacts").select("id, first_name, last_name").eq("family_id", id).order("created_at"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
   ]);
   if (!family) notFound();
@@ -30,7 +31,7 @@ export default async function EditFamilyPage({ params }: { params: Promise<{ id:
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus</span>
             <NativeSelect name="campusId" defaultValue={family.campus_id ?? ""} required>
               <option value="" disabled>Choose a campus</option>
-              {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              <CampusOptions campuses={campuses ?? []} />
             </NativeSelect>
           </label>
           <label className="text-xs sm:col-span-2"><span className="mb-1 block text-muted-foreground">Home address</span><Input name="homeAddress" defaultValue={family.home_address ?? ""} maxLength={500} /></label>

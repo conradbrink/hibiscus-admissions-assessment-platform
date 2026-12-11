@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format-date";
 import { getSettings } from "@/lib/settings";
 import { requireStaff } from "@/lib/staff/session";
 import { createClosure, deleteClosure } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 function clock(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
@@ -16,7 +17,7 @@ export default async function ClosuresPage() {
   const today = new Date().toISOString().slice(0, 10);
   const [{ data: closures }, { data: campuses }, settings] = await Promise.all([
     supabase.from("school_closures").select("*, campuses(name)").order("starts_on"),
-    supabase.from("campuses").select("id, name").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, country").eq("is_active", true).order("sort_order"),
     getSettings(supabase),
   ]);
   const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
@@ -49,9 +50,7 @@ export default async function ClosuresPage() {
         <ActionForm action={createClosure} label="Add" size="sm" className="grid gap-2 sm:grid-cols-[180px_150px_150px_1fr_auto]">
           <NativeSelect name="campusId" defaultValue="">
             <option value="">All campuses</option>
-            {(campuses ?? []).map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
+            <CampusOptions campuses={campuses ?? []} />
           </NativeSelect>
           <Input name="startsOn" type="date" required />
           <Input name="endsOn" type="date" required />

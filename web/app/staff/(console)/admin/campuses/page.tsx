@@ -3,6 +3,7 @@ import { PageTitle } from "@/components/staff/page-title";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
+import { campusCountryGroups } from "@/lib/campus-groups";
 import { requireStaff } from "@/lib/staff/session";
 import { createCampus, saveCampus } from "./actions";
 
@@ -18,7 +19,12 @@ export default async function CampusesPage() {
     <>
       <PageTitle back={{ href: "/staff/admin", label: "Settings" }} title="Campuses" description="Inactive campuses are never offered to parents. Country and currency drive fees and legal wording later." />
       <div className="space-y-3">
-        {(campuses ?? []).map((c) => (
+        {campusCountryGroups(campuses ?? []).map((group, i, groups) => (
+          <section key={group.country || "none"} className="space-y-3">
+          {/* A heading per country, so the South African campuses read as
+              theirs and not as two more Gaborone ones. One country, no heading. */}
+          {groups.length > 1 ? <h2 className={`text-sm font-semibold${i > 0 ? " pt-3" : ""}`}>{group.label}</h2> : null}
+        {group.campuses.map((c) => (
           <ActionForm key={c.id} action={saveCampus} label="Save" size="sm" variant="outline" className="grid gap-2 surface p-4 sm:grid-cols-[1fr_1fr_100px_100px_1fr_auto] sm:items-end">
             <input type="hidden" name="campusId" value={c.id} />
             <div><span className="text-xs text-muted-foreground">Name · <span className="font-mono">{c.code}</span></span><Input name="name" defaultValue={c.name} required /></div>
@@ -48,7 +54,7 @@ export default async function CampusesPage() {
             <div className="sm:col-span-6 grid gap-2 border-t border-border pt-3 sm:grid-cols-[180px_1fr] sm:items-end">
               <div><span className="text-xs text-muted-foreground">Families join by the</span>
                 <NativeSelect name="intakeCadence" defaultValue={c.intake_cadence}><option value="term">term</option><option value="month">month</option></NativeSelect></div>
-              <p className="text-xs text-muted-foreground">By the month: the enquiry form asks for a starting month instead of a term, the offer letter names that month, and fees are quoted per month. Potch CBD, Potch South and Bana Tlokweng run this way; the term is still recorded underneath for the figures.</p>
+              <p className="text-xs text-muted-foreground">By the month: the enquiry form asks for a starting month instead of a term, the offer letter names that month, and fees are quoted per month. Each campus shows its own setting here; the term is still recorded underneath for the figures.</p>
             </div>
             <div className="sm:col-span-6 grid gap-2 border-t border-border pt-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
               <div><span className="text-xs text-muted-foreground">Head of campus (signs the offer letter)</span><Input name="headName" defaultValue={c.head_name ?? ""} placeholder="Full name" /></div>
@@ -63,6 +69,8 @@ export default async function CampusesPage() {
               </div>
             </div>
           </ActionForm>
+        ))}
+          </section>
         ))}
       </div>
       <section className="mt-6 surface p-4">

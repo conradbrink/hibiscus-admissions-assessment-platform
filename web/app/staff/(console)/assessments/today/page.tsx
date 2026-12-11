@@ -13,6 +13,7 @@ import { LaunchDialog } from "@/components/staff/launch-dialog";
 import { canCheckIn, canMarkNoShow } from "@/lib/workflow/appointment";
 import { checkIn, markNoShow } from "../../applications/[id]/actions";
 import { launchAttempt, reissueCode } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -41,7 +42,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
   const [{ data: sessions }, { data: campuses }] = await Promise.all([
     sessionsQuery,
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
 
   const sessionIds = (sessions ?? []).map((s) => s.id);
@@ -118,7 +119,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <Input type="date" name="date" defaultValue={date} className="w-40" />
         <NativeSelect name="campus" defaultValue={sp.campus ?? ""} className="w-44">
           <option value="">All campuses</option>
-          {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <CampusOptions campuses={campuses ?? []} />
         </NativeSelect>
         <Input name="q" placeholder="Find by name or reference" defaultValue={sp.q ?? ""} className="w-56" autoFocus />
         <Button type="submit" size="lg" variant="secondary">Go</Button>

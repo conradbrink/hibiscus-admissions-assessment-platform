@@ -6,13 +6,14 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { requireStaff } from "@/lib/staff/session";
 import { createTemplate } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export default async function TemplatesPage() {
   const { supabase } = await requireStaff("assessments.author");
   const [{ data: templates }, { data: grades }, { data: campuses }] = await Promise.all([
     supabase.from("assessment_templates").select("*, campuses(name)").order("grade_sort_min").order("created_at"),
     supabase.from("grades").select("name, sort_order").eq("is_active", true).order("sort_order"),
-    supabase.from("campuses").select("id, name").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, country").eq("is_active", true).order("sort_order"),
   ]);
   const gradeName = (sort: number) => grades?.find((g) => g.sort_order === sort)?.name ?? String(sort);
 
@@ -27,7 +28,7 @@ export default async function TemplatesPage() {
         <NativeSelect name="gradeSortMin" required>{(grades ?? []).map((g) => <option key={g.sort_order} value={g.sort_order}>From {g.name}</option>)}</NativeSelect>
         <NativeSelect name="gradeSortMax" required>{(grades ?? []).map((g) => <option key={g.sort_order} value={g.sort_order}>To {g.name}</option>)}</NativeSelect>
         <Input name="timeLimitMinutes" type="number" min={5} max={300} defaultValue={60} title="Time limit, minutes" />
-        <NativeSelect name="campusId" defaultValue="" className="md:col-span-2"><option value="">Every campus</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</NativeSelect>
+        <NativeSelect name="campusId" defaultValue="" className="md:col-span-2"><option value="">Every campus</option><CampusOptions campuses={campuses ?? []} label={(c) => `${c.name} only`} /></NativeSelect>
         <Input name="description" placeholder="Description (optional)" className="md:col-span-3" />
       </ActionForm>
       {templates?.length ? (

@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/staff/session";
 export default async function NewEventPage() {
   const { supabase } = await requireStaff("crm.write");
   const [{ data: campuses }, { data: staff }] = await Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
   ]);
   return (

@@ -33,7 +33,7 @@ export default async function CrmAnalyticsPage({ searchParams }: { searchParams:
 
   const [{ data: countsRaw }, { data: campuses }, emails, whatsapp, { data: campaigns }, { data: opportunities }, { data: leadSources }, { data: students }, { data: reenrolment }, { data: contacts }] = await Promise.all([
     supabase.rpc("crm_dashboard_counts", { p_campus_id: campus }),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("email_messages").select("status, template_key").gte("created_at", since).limit(20000),
     supabase.from("messages").select("status, direction").gte("created_at", since).limit(20000),
     (() => {

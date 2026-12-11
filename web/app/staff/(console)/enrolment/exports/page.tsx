@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import { requireStaff } from "@/lib/staff/session";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 type Search = { campus?: string; intake?: string; all?: string };
 
@@ -41,7 +42,7 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
 
   const [{ data: records }, { data: campuses }, { data: intakes }, { data: batches }, { data: columns }] = await Promise.all([
     q,
-    supabase.from("v_accessible_campuses").select("id, name, code").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, code, country").order("sort_order"),
     supabase.from("intakes").select("id, label").order("starts_on", { ascending: false }).limit(12),
     supabase.from("student_exports").select("*, staff_profiles(full_name), campuses(name)").order("created_at", { ascending: false }).limit(20),
     supabase.from("export_columns").select("header, source_path").eq("is_active", true).order("position"),
@@ -62,7 +63,7 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2">
         <NativeSelect name="campus" defaultValue={sp.campus ?? ""} className="w-44">
           <option value="">All campuses</option>
-          {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <CampusOptions campuses={campuses ?? []} />
         </NativeSelect>
         <NativeSelect name="intake" defaultValue={sp.intake ?? ""} className="w-44">
           <option value="">Any intake</option>

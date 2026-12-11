@@ -7,6 +7,7 @@ import { formatDate, toSchoolDateString } from "@/lib/format-date";
 import { isOverdue, isSettled, onboardingProgress, type StepLike } from "@/lib/onboarding/progress";
 import { requireStaff } from "@/lib/staff/session";
 import { studentName } from "@/lib/students/labels";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -30,7 +31,7 @@ export default async function OnboardingBoardPage({
 
   const [{ data: steps }, { data: campuses }] = await Promise.all([
     supabase.from("onboarding_steps").select("*").order("sort_order"),
-    supabase.from("v_accessible_campuses").select("id, name").order("name"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
 
   let query = supabase
@@ -84,9 +85,7 @@ export default async function OnboardingBoardPage({
           <span className="mb-1 block text-muted-foreground">Campus</span>
           <select name="campus" defaultValue={params.campus ?? ""} className="h-9 rounded-md border border-border bg-background px-2 text-sm">
             <option value="">Every campus</option>
-            {(campuses ?? []).map((c) => (
-              <option key={c.id} value={c.id!}>{c.name}</option>
-            ))}
+            <CampusOptions campuses={campuses ?? []} />
           </select>
         </label>
         <button type="submit" className="h-9 rounded-md border border-border px-3 text-sm">Apply</button>

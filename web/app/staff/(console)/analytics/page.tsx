@@ -117,7 +117,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     facts({ from, to }),
     facts(prev),
     supabase.from("v_funnel_effort").select("*").maybeSingle(),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("learning_profiles").select("application_id, narrative_source, validation_status").not("published_at", "is", null).gte("created_at", `${from}T00:00:00+02:00`),
   ]);
 
