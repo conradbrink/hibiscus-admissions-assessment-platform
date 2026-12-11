@@ -54,7 +54,7 @@ export default async function CampusesPage() {
             <div className="sm:col-span-6 grid gap-2 border-t border-border pt-3 sm:grid-cols-[180px_1fr] sm:items-end">
               <div><span className="text-xs text-muted-foreground">Families join by the</span>
                 <NativeSelect name="intakeCadence" defaultValue={c.intake_cadence}><option value="term">term</option><option value="month">month</option></NativeSelect></div>
-              <p className="text-xs text-muted-foreground">By the month: the enquiry form asks for a starting month instead of a term, the offer letter names that month, and fees are quoted per month. Ramfurwa Bana, Potch Maury Avenue and Potch Rivier Street run this way; the term is still recorded underneath for the figures.</p>
+              <p className="text-xs text-muted-foreground">By the month: the enquiry form asks for a starting month instead of a term, the offer letter names that month, and fees are quoted per month. Each campus shows its own setting here; the term is still recorded underneath for the figures.</p>
             </div>
             <div className="sm:col-span-6 grid gap-2 border-t border-border pt-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
               <div><span className="text-xs text-muted-foreground">Head of campus (signs the offer letter)</span><Input name="headName" defaultValue={c.head_name ?? ""} placeholder="Full name" /></div>

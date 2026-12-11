@@ -23,6 +23,16 @@ describe("campusCountryGroups", () => {
     expect(groups[0].campuses.map((c) => c.name)).toEqual(["Phase 2", "Village"]);
   });
 
+  it("puts a first campus without its country with the first country, not under a blank heading", () => {
+    const groups = campusCountryGroups([{ id: "x", name: "Village" }, bw("Phase 2"), za("Potch Maury Avenue")]);
+    expect(groups.map((g) => g.label)).toEqual(["Botswana", "South Africa"]);
+    expect(groups[0].campuses.map((c) => c.name)).toEqual(["Village", "Phase 2"]);
+  });
+
+  it("keeps a list with no countries at all as one group", () => {
+    expect(campusCountryGroups([{ id: "a", name: "A" }, { id: "b", name: "B" }])).toHaveLength(1);
+  });
+
   it("is empty for no campuses", () => {
     expect(campusCountryGroups([])).toEqual([]);
   });

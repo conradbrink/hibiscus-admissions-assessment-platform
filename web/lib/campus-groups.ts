@@ -22,14 +22,24 @@ export type CampusGroup<C> = { country: string; label: string; campuses: C[] };
 
 export function campusCountryGroups<C extends CampusGroupItem>(campuses: readonly C[]): CampusGroup<C>[] {
   const groups: CampusGroup<C>[] = [];
+  const unplaced: C[] = [];
   for (const c of campuses) {
-    const country = c.country ?? groups[0]?.country ?? "";
-    let group = groups.find((g) => g.country === country);
+    if (!c.country) {
+      unplaced.push(c);
+      continue;
+    }
+    let group = groups.find((g) => g.country === c.country);
     if (!group) {
-      group = { country, label: COUNTRY_NAMES[country] ?? country, campuses: [] };
+      group = { country: c.country, label: COUNTRY_NAMES[c.country] ?? c.country, campuses: [] };
       groups.push(group);
     }
     group.campuses.push(c);
   }
+  if (unplaced.length === 0) return groups;
+  // Into the first group, in their original order among its campuses; a list
+  // with no country at all is one unnamed group, which is never given a heading.
+  if (groups.length === 0) return [{ country: "", label: "", campuses: [...unplaced] }];
+  const first = new Set<C>([...groups[0].campuses, ...unplaced]);
+  groups[0].campuses = campuses.filter((c) => first.has(c));
   return groups;
 }
