@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { OfferStatus } from "@/lib/supabase/types";
 import { SYSTEM_ACTOR, WorkflowError } from "@/lib/workflow/engine";
@@ -48,6 +48,18 @@ function stub(rows: Record<string, unknown>, opts: { refuseCommit?: boolean } = 
 }
 
 const decemberFifth = new Date("2026-12-05T21:59:59Z");
+
+// The new deadline has to be in the future, and 5 December was only that
+// until it came: from 6 December 2026 these tests failed on the real clock.
+// So the clock is set to the day of the school's request, and only `Date` is
+// faked, so the promises the double resolves still run.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-10-22T10:00:00Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 const template = { id: "t-1", body_html: "<p>Open until {{offer_expiry_date}}.</p>", terms_html: "", allowed_variables: ["offer_expiry_date"] };
 const offer = (status: OfferStatus) => ({
   id: "offer-1",
