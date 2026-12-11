@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EVENT_KIND_LABELS } from "@/lib/crm/labels";
 import type { CrmEventRow } from "@/lib/supabase/types";
 import { createEvent, updateEvent } from "@/app/staff/(crm)/crm/events/actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /** Local wall time for a datetime-local input, from a UTC instant, in the school's zone. */
 function localValue(iso: string | null): string {
@@ -22,7 +23,7 @@ export function EventForm({ event, campuses, staff }: { event?: CrmEventRow; cam
         <NativeSelect name="kind" defaultValue={event?.kind ?? "open_day"}>{Object.entries(EVENT_KIND_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</NativeSelect>
       </label>
       <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus</span>
-        <NativeSelect name="campusId" defaultValue={event?.campus_id ?? ""}><option value="">Every campus</option>{campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+        <NativeSelect name="campusId" defaultValue={event?.campus_id ?? ""}><option value="">Every campus</option><CampusOptions campuses={campuses} /></NativeSelect>
       </label>
       <label className="text-xs"><span className="mb-1 block text-muted-foreground">Starts (school time)</span><Input type="datetime-local" name="startsAt" defaultValue={localValue(event?.starts_at ?? null)} required /></label>
       <label className="text-xs"><span className="mb-1 block text-muted-foreground">Ends</span><Input type="datetime-local" name="endsAt" defaultValue={localValue(event?.ends_at ?? null)} /></label>

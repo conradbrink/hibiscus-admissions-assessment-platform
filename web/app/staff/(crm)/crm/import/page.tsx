@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format-date";
 import { requireStaff } from "@/lib/staff/session";
 import type { CrmImportKind } from "@/lib/supabase/types";
 import { uploadImport } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const KIND_LABELS: Record<CrmImportKind, string> = {
   ed_admin_parents: "Ed-admin parents",
@@ -31,7 +32,7 @@ export default async function ImportPage() {
   const { supabase } = await requireStaff("crm.import");
   const [{ data: imports }, { data: campuses }, { count: unmappedGrades }] = await Promise.all([
     supabase.from("crm_imports").select("*").order("created_at", { ascending: false }).limit(30),
-    supabase.from("v_accessible_campuses").select("id, name, code").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, code, country").order("sort_order"),
     supabase.from("campus_grades").select("campus_id", { count: "exact", head: true }).eq("is_active", true).is("external_grade_code", null),
   ]);
   return (
@@ -48,7 +49,7 @@ export default async function ImportPage() {
             </NativeSelect>
           </label>
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus for families that name none</span>
-            <NativeSelect name="campusId" defaultValue=""><option value="">Each row must say</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+            <NativeSelect name="campusId" defaultValue=""><option value="">Each row must say</option><CampusOptions campuses={campuses ?? []} /></NativeSelect>
             <span className="mt-1 block text-muted-foreground">An Ed-admin parents file names no campus, so choose one here; each family moves to its children&apos;s campus once the students file is in.</span>
           </label>
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">File: .xlsx or .csv, up to 5 MB</span><input type="file" name="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required className="block text-sm" /></label>

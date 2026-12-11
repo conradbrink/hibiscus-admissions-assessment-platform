@@ -8,10 +8,11 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { FunnelT0Field } from "@/components/parent/funnel-beacon";
 import type { ActionState } from "@/app/(parent)/next/actions";
 import type { IntakeCadence, MonthChoice } from "@/lib/start-month";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export type GradeConfirmProps = {
   childFirstName: string;
-  campuses: Array<{ id: string; name: string }>;
+  campuses: Array<{ id: string; name: string; country?: string | null }>;
   grades: Array<{ id: string; name: string; requires_assessment: boolean }>;
   offered: Record<string, string[]>;
   /** campus id → grade id → whether that class is assessed there. */
@@ -106,11 +107,7 @@ export function GradeConfirmForm(props: GradeConfirmProps) {
             }
           }}
         >
-          {props.campuses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          <CampusOptions campuses={props.campuses} />
         </NativeSelect>
       </div>
 

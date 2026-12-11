@@ -9,6 +9,7 @@ import { CHANNEL_LABELS, RELATIONSHIP_LABELS } from "@/lib/crm/labels";
 import { HEARD_FROM_OPTIONS } from "@/lib/heard-from";
 import { requireStaff } from "@/lib/staff/session";
 import { createFamily } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /**
  * A family typed in at the desk: a referral, a walk-in, a parent who rang.
@@ -21,7 +22,7 @@ export default async function NewFamilyPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const { supabase } = await requireStaff("crm.write");
   const [{ data: campuses }, { data: staff }, { data: referrer }] = await Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
     sp.referredBy ? supabase.from("families").select("id, display_name, family_code").eq("id", sp.referredBy).maybeSingle() : Promise.resolve({ data: null }),
   ]);
@@ -41,7 +42,7 @@ export default async function NewFamilyPage({ searchParams }: { searchParams: Pr
             <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus</span>
               <NativeSelect name="campusId" defaultValue="" required>
                 <option value="" disabled>Choose a campus</option>
-                {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                <CampusOptions campuses={campuses ?? []} />
               </NativeSelect>
             </label>
             <label className="text-xs sm:col-span-2"><span className="mb-1 block text-muted-foreground">Home address</span><Input name="homeAddress" maxLength={500} /></label>

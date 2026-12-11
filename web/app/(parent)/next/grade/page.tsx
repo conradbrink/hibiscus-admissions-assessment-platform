@@ -69,7 +69,7 @@ export default async function GradePage({ searchParams }: { searchParams: Promis
       />
       <GradeConfirmForm
         childFirstName={app.child_first_name}
-        campuses={catalogue.campuses.map((c) => ({ id: c.id, name: c.name }))}
+        campuses={catalogue.campuses.map((c) => ({ id: c.id, name: c.name, country: c.country }))}
         grades={grades.map((g) => ({
           id: g.id,
           name: g.name,

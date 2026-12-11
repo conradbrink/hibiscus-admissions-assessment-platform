@@ -21,7 +21,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   q = past ? q.lt("starts_at", new Date().toISOString()) : q.gte("starts_at", new Date(new Date().getTime() - 6 * 3_600_000).toISOString());
   // Straight from the URL and into an `or()` filter, so only a uuid may pass.
   if (isUuid(sp.campus)) q = q.or(`campus_id.is.null,campus_id.eq.${sp.campus}`);
-  const [{ data: events }, { data: campuses }] = await Promise.all([q, supabase.from("v_accessible_campuses").select("id, name").order("sort_order")]);
+  const [{ data: events }, { data: campuses }] = await Promise.all([q, supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order")]);
   const ids = (events ?? []).map((e) => e.id);
   const { data: regs } = ids.length ? await supabase.from("crm_event_registrations").select("event_id, status, guests").in("event_id", ids) : { data: [] };
   const counts = new Map<string, { invited: number; registered: number; attended: number; no_show: number }>();

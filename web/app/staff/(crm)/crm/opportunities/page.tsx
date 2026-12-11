@@ -45,7 +45,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const [{ data: rows, count }, { data: summary }, { data: campuses }, { data: staff }] = await Promise.all([
     q,
     supabase.rpc("crm_opportunity_summary", { p_campus_id: campus }),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
   ]);
   const qs = queryBuilder(sp);

@@ -70,6 +70,7 @@ import {
   updateParentMobile,
 } from "@/app/staff/(console)/applications/[id]/actions";
 import type { ApplicantWorkspace } from "@/app/staff/(console)/applications/[id]/load";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -348,7 +349,7 @@ export function ApplicantWorkspaceView({ w, permissions }: { w: ApplicantWorkspa
                   >
                     {idField}
                     <NativeSelect name="campusId" defaultValue={app.campus_id} aria-label="Campus">
-                      {w.otherCampuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      <CampusOptions campuses={w.otherCampuses} />
                     </NativeSelect>
                     <NativeSelect name="gradeId" defaultValue="" aria-label="Stage at the new campus">
                       <option value="">Keep {grade?.name} if the campus teaches it</option>

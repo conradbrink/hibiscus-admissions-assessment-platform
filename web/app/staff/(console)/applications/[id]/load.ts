@@ -82,7 +82,7 @@ export async function loadApplicantWorkspace(supabase: StaffContext["supabase"],
     app.recommended_grade_id ? supabase.from("grades").select("id, name").eq("id", app.recommended_grade_id).maybeSingle() : Promise.resolve({ data: null }),
     // Only the campuses this person can see: a campus administrator moves a
     // family between their own campuses and nowhere else.
-    supabase.from("v_accessible_campuses").select("id, name, is_active").eq("is_active", true).order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, is_active, country").eq("is_active", true).order("sort_order"),
     supabase.from("campus_grades").select("campus_id, grade_id, grades!inner(name, sort_order, is_active)").eq("is_active", true),
     supabase.from("application_events").select("*").eq("application_id", id).order("id", { ascending: false }).limit(100),
     supabase

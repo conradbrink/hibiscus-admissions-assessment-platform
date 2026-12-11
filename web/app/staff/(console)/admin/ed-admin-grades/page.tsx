@@ -24,7 +24,7 @@ export default async function EdAdminGradesPage() {
   const { supabase } = await requireStaff("settings.write");
 
   const [{ data: campuses }, { data: grades }, { data: pairs }] = await Promise.all([
-    supabase.from("campuses").select("id, name, is_active").order("name"),
+    supabase.from("campuses").select("id, name, is_active, country").order("name"),
     supabase.from("grades").select("id, name, sort_order").order("sort_order"),
     supabase.from("campus_grades").select("campus_id, grade_id, external_grade_code, is_active"),
   ]);

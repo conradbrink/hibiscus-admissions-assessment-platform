@@ -6,13 +6,14 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { SEGMENT_PRESETS } from "@/lib/crm/segments";
 import { requireStaff } from "@/lib/staff/session";
 import { createSegment } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export default async function NewSegmentPage({ searchParams }: { searchParams: Promise<{ preset?: string }> }) {
   const sp = await searchParams;
   const { supabase } = await requireStaff("crm.campaigns.write");
   const preset = SEGMENT_PRESETS.find((p) => p.key === sp.preset) ?? null;
   const [{ data: campuses }, { data: grades }, { data: staff }, { data: types }, { data: items }] = await Promise.all([
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("grades").select("id, name").eq("is_active", true).order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
     supabase.from("opportunity_types").select("code, name").eq("is_active", true).order("sort_order"),
@@ -26,7 +27,7 @@ export default async function NewSegmentPage({ searchParams }: { searchParams: P
         <div className="surface grid gap-3 p-5 sm:grid-cols-2">
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">Name</span><Input name="name" defaultValue={preset?.name ?? ""} required maxLength={120} /></label>
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus</span>
-            <NativeSelect name="campusId" defaultValue=""><option value="">Every campus I can see</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+            <NativeSelect name="campusId" defaultValue=""><option value="">Every campus I can see</option><CampusOptions campuses={campuses ?? []} /></NativeSelect>
           </label>
           <label className="text-xs sm:col-span-2"><span className="mb-1 block text-muted-foreground">Description</span><Input name="description" defaultValue={preset?.description ?? ""} maxLength={500} /></label>
         </div>

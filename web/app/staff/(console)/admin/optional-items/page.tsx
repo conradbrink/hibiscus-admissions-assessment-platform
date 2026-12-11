@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { minorToDecimal } from "@/lib/payments/amounts";
 import { requireStaff } from "@/lib/staff/session";
 import { saveOptionalItem } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 export const metadata = { title: "Optional extras" };
 
@@ -24,7 +25,7 @@ export default async function OptionalItemsPage() {
   const { supabase } = await requireStaff("settings.write");
   const [{ data: items }, { data: campuses }, { data: grades }] = await Promise.all([
     supabase.from("optional_items").select("*, campuses(name)").order("campus_id").order("sort_order"),
-    supabase.from("campuses").select("id, name, currency").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, currency, country").eq("is_active", true).order("sort_order"),
     supabase.from("grades").select("name, sort_order").eq("is_active", true).order("sort_order"),
   ]);
 
@@ -40,7 +41,7 @@ export default async function OptionalItemsPage() {
       {i ? <input type="hidden" name="id" value={i.id} /> : null}
       <NativeSelect name="campusId" defaultValue={i?.campus_id ?? ""} required className="h-8 md:h-8">
         <option value="">Campus…</option>
-        {(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name} ({c.currency})</option>)}
+        <CampusOptions campuses={campuses ?? []} label={(c) => `${c.name} (${c.currency})`} />
       </NativeSelect>
       {i ? (
         <span className="self-center font-mono text-xs text-muted-foreground">{i.code}</span>

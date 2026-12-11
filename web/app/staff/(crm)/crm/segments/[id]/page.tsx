@@ -13,6 +13,7 @@ import { formatDateTime } from "@/lib/format-date";
 import { can } from "@/lib/permissions";
 import { requireStaff } from "@/lib/staff/session";
 import { deleteSegment, recountSegment, updateSegment } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /** One segment: its rules, today's count, the first families it matches, and the edit form. */
 export default async function SegmentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +26,7 @@ export default async function SegmentPage({ params }: { params: Promise<{ id: st
   const [count, sample, { data: campuses }, { data: grades }, { data: staff }, { data: types }, { data: items }, { data: campaigns }] = await Promise.all([
     countSegment(supabase, rules, segment.campus_id),
     listSegment(supabase, rules, segment.campus_id, 25),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("grades").select("id, name").eq("is_active", true).order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
     supabase.from("opportunity_types").select("code, name").eq("is_active", true).order("sort_order"),
@@ -85,7 +86,7 @@ export default async function SegmentPage({ params }: { params: Promise<{ id: st
               <label className="text-xs"><span className="mb-1 block text-muted-foreground">Name</span><Input name="name" defaultValue={segment.name} required maxLength={120} /></label>
               <label className="text-xs"><span className="mb-1 block text-muted-foreground">Description</span><Input name="description" defaultValue={segment.description ?? ""} maxLength={500} /></label>
               <label className="text-xs"><span className="mb-1 block text-muted-foreground">Campus</span>
-                <NativeSelect name="campusId" defaultValue={segment.campus_id ?? ""}><option value="">Every campus I can see</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+                <NativeSelect name="campusId" defaultValue={segment.campus_id ?? ""}><option value="">Every campus I can see</option><CampusOptions campuses={campuses ?? []} /></NativeSelect>
               </label>
               <RuleBuilder initial={rules} lookups={{ campuses: campuses ?? [], grades: grades ?? [], staff: staff ?? [], opportunityTypes: types ?? [], items: distinctItems }} />
             </ActionForm>

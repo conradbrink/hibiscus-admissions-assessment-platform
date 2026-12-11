@@ -34,7 +34,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const [{ data: regs }, { data: segments }, { data: campuses }, { data: staff }, { data: preselected }, { data: campaigns }] = await Promise.all([
     supabase.from("crm_event_registrations").select("*, families!crm_event_registrations_family_id_fkey(id, display_name, family_code), students(preferred_name, legal_first_name, legal_last_name)").eq("event_id", id).order("created_at"),
     supabase.from("segments").select("id, name").eq("is_active", true).order("name"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("staff_profiles").select("id, full_name").eq("is_active", true).order("full_name"),
     sp.family ? supabase.from("families").select("id, display_name, family_code, students(id, preferred_name, legal_first_name)").eq("id", sp.family).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("campaigns").select("id, name, status").eq("event_id", id),

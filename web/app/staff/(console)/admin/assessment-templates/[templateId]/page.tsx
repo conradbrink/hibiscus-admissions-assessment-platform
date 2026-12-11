@@ -11,6 +11,7 @@ import { requireStaff } from "@/lib/staff/session";
 import type { Json } from "@/lib/supabase/types";
 import { RecordVoiceButton } from "@/components/staff/record-voice-button";
 import { deleteSection, recordStoryVoice, saveSection, saveSectionQuestions, saveTemplate, setTemplateStatus } from "../actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /** Recording a chapter's voice runs a few syntheses per call; give the action room. */
 export const maxDuration = 60;
@@ -28,7 +29,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ templ
     supabase.from("template_sections").select("*, template_section_questions(question_id, position)").eq("template_id", templateId).order("position"),
     supabase.from("subjects").select("id, name").order("sort_order"),
     supabase.from("grades").select("name, sort_order").eq("is_active", true).order("sort_order"),
-    supabase.from("campuses").select("id, name").eq("is_active", true).order("sort_order"),
+    supabase.from("campuses").select("id, name, country").eq("is_active", true).order("sort_order"),
     supabase
       .from("questions")
       .select("id, stem, type, difficulty, marks, status, grade_sort_min, grade_sort_max, competency_id, competencies(name, subject_id), question_banks(name, status)")
@@ -58,7 +59,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ templ
         <NativeSelect name="gradeSortMin" defaultValue={template.grade_sort_min}>{(grades ?? []).map((g) => <option key={g.sort_order} value={g.sort_order}>From {g.name}</option>)}</NativeSelect>
         <NativeSelect name="gradeSortMax" defaultValue={template.grade_sort_max}>{(grades ?? []).map((g) => <option key={g.sort_order} value={g.sort_order}>To {g.name}</option>)}</NativeSelect>
         <Input name="timeLimitMinutes" type="number" min={5} max={300} defaultValue={template.time_limit_minutes} title="Time limit, minutes" />
-        <NativeSelect name="campusId" defaultValue={template.campus_id ?? ""} className="md:col-span-2"><option value="">Every campus</option>{(campuses ?? []).map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</NativeSelect>
+        <NativeSelect name="campusId" defaultValue={template.campus_id ?? ""} className="md:col-span-2"><option value="">Every campus</option><CampusOptions campuses={campuses ?? []} label={(c) => `${c.name} only`} /></NativeSelect>
         <Input name="description" defaultValue={template.description ?? ""} placeholder="Description" className="md:col-span-3" />
         <NativeSelect name="delivery" defaultValue={template.delivery} className="md:col-span-2" title="How the child sits it">
           <option value="paper">On screen, child works alone</option>

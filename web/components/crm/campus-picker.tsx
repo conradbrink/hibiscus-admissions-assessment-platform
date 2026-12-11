@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { NativeSelect } from "@/components/ui/native-select";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /**
  * "All campuses" or one of them, at the top of every CRM page. Changes the
@@ -10,7 +11,7 @@ import { NativeSelect } from "@/components/ui/native-select";
  * caller's accessible campuses, so a restricted person is never offered a
  * choice the policies would answer with an empty page.
  */
-export function CampusPicker({ campuses, current, className }: { campuses: Array<{ id: string; name: string }>; current: string | null; className?: string }) {
+export function CampusPicker({ campuses, current, className }: { campuses: Array<{ id: string | null; name: string | null; country?: string | null }>; current: string | null; className?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -30,9 +31,7 @@ export function CampusPicker({ campuses, current, className }: { campuses: Array
       className={className ?? "w-48"}
     >
       <option value="">All campuses</option>
-      {campuses.map((c) => (
-        <option key={c.id} value={c.id}>{c.name}</option>
-      ))}
+      <CampusOptions campuses={campuses} />
     </NativeSelect>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { IntakeCadence, MonthChoice } from "@/lib/start-month";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 /**
  * The campus, and when the child starts — which is a term at most campuses
@@ -16,7 +17,7 @@ export function PlacePicker({
   intakes,
   months,
 }: {
-  campuses: Array<{ id: string; name: string; cadence: IntakeCadence }>;
+  campuses: Array<{ id: string; name: string; cadence: IntakeCadence; country?: string | null }>;
   intakes: Array<{ id: string; label: string }>;
   months: MonthChoice[];
 }) {
@@ -28,9 +29,7 @@ export function PlacePicker({
         <Label htmlFor="campusId">Campus</Label>
         <NativeSelect id="campusId" name="campusId" required value={campusId} onChange={(e) => setCampusId(e.target.value)}>
           <option value="" disabled>Choose a campus</option>
-          {campuses.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
+          <CampusOptions campuses={campuses} />
         </NativeSelect>
       </div>
       {monthly ? (

@@ -11,6 +11,7 @@ import { channelFor, channelsOf } from "@/lib/crm/recipients";
 import { smsLength } from "@/lib/messaging/sms";
 import type { CampaignCategory, CampaignRow } from "@/lib/supabase/types";
 import { createCampaign, updateCampaign } from "@/app/staff/(crm)/crm/campaigns/actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 type Template = { key: string; name: string; body_preview: string; parameters: string[] };
 
@@ -95,7 +96,7 @@ export function CampaignForm({
             </NativeSelect>
           </label>
           <label className="text-xs"><span className="mb-1 block text-muted-foreground">Narrow to a campus</span>
-            <NativeSelect name="campusId" defaultValue={campaign?.campus_id ?? ""}><option value="">As the segment says</option>{campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect>
+            <NativeSelect name="campusId" defaultValue={campaign?.campus_id ?? ""}><option value="">As the segment says</option><CampusOptions campuses={campuses} /></NativeSelect>
           </label>
           <label className="text-xs sm:col-span-2"><span className="mb-1 block text-muted-foreground">An event this invites them to (optional)</span>
             <NativeSelect name="eventId" defaultValue={campaign?.event_id ?? preset?.eventId ?? ""}><option value="">None</option>{events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</NativeSelect>

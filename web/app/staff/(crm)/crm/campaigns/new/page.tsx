@@ -14,7 +14,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
   const { supabase } = await requireStaff("crm.campaigns.write");
   const [{ data: segments }, { data: campuses }, { data: templates }, provider, { data: events }] = await Promise.all([
     supabase.from("segments").select("id, name, match_count, campus_id").eq("is_active", true).order("name"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("message_templates").select("*").eq("audience", "family"),
     getMessagingProvider(),
     supabase.from("crm_events").select("id, name, starts_at").eq("is_cancelled", false).gte("starts_at", new Date().toISOString()).order("starts_at"),

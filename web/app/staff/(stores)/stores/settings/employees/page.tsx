@@ -31,7 +31,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   const [{ data, error }, departments, { data: campuses }] = await Promise.all([
     q,
     listNamed(supabase, "stores_departments", { includeInactive: true }),
-    supabase.from("campuses").select("id, name, is_active").order("sort_order"),
+    supabase.from("campuses").select("id, name, is_active, country").order("sort_order"),
   ]);
   if (error) throw new Error(error.message);
   return (

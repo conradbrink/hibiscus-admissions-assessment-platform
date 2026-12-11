@@ -9,6 +9,7 @@ import { requireStaff } from "@/lib/staff/session";
 import { studentName } from "@/lib/students/labels";
 import { toSchoolDateString } from "@/lib/format-date";
 import { closeCycle, openCycle, recordAnswer } from "./actions";
+import { CampusOptions } from "@/components/ui/campus-options";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -46,7 +47,7 @@ export default async function ReenrolmentPage({
       .select("*, intakes(label), campuses(name)")
       .order("opens_on", { ascending: false }),
     supabase.from("intakes").select("id, label, starts_on").order("starts_on"),
-    supabase.from("v_accessible_campuses").select("id, name").order("name"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
   ]);
 
   const list = cycles ?? [];
@@ -88,9 +89,7 @@ export default async function ReenrolmentPage({
               <span className="mb-1 block text-muted-foreground">Campus</span>
               <select name="campusId" className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm">
                 <option value="">Every campus</option>
-                {(campuses ?? []).map((c) => (
-                  <option key={c.id} value={c.id!}>{c.name}</option>
-                ))}
+                <CampusOptions campuses={campuses ?? []} />
               </select>
             </label>
             <label className="text-xs">

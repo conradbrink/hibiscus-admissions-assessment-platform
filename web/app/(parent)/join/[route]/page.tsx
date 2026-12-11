@@ -56,7 +56,7 @@ export default async function JoinRoutePage({ params }: { params: Promise<{ rout
       <PageHeader title={config.title} description={config.description} />
       <EnquiryForm
         route={config.entry}
-        campuses={catalogue.campuses.map((c) => ({ id: c.id, name: c.name, descriptor: c.descriptor }))}
+        campuses={catalogue.campuses.map((c) => ({ id: c.id, name: c.name, descriptor: c.descriptor, country: c.country }))}
         promoCodesLive={promoCodesLive}
         action={action}
       />

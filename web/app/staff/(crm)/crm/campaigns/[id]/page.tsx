@@ -46,7 +46,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
     supabase.from("campaign_recipients").select("family_id, contact_id").eq("campaign_id", id).in("status", ["pending", "sent"]).order("channel").limit(1).maybeSingle(),
     supabase.from("crm_notes").select("*, staff_profiles(full_name)").eq("campaign_id", id).order("created_at", { ascending: false }),
     supabase.from("segments").select("id, name, match_count, campus_id").eq("is_active", true).order("name"),
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("message_templates").select("*").eq("audience", "family"),
     getMessagingProvider(),
     supabase.from("crm_events").select("id, name").eq("is_cancelled", false).gte("starts_at", new Date().toISOString()).order("starts_at"),

@@ -39,7 +39,7 @@ export default async function CrmStudentsPage({ searchParams }: { searchParams: 
   }
   const [{ data: rows, count }, { data: campuses }, { data: grades }] = await Promise.all([
     q,
-    supabase.from("v_accessible_campuses").select("id, name").order("sort_order"),
+    supabase.from("v_accessible_campuses").select("id, name, country").order("sort_order"),
     supabase.from("grades").select("id, name").eq("is_active", true).order("sort_order"),
   ]);
   const ids = (rows ?? []).map((r) => r.id);

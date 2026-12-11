@@ -8,7 +8,7 @@ export default async function GradesPage() {
   const { supabase } = await requireStaff("settings.write");
   const [{ data: grades }, { data: campuses }, { data: matrix }] = await Promise.all([
     supabase.from("grades").select("*").order("sort_order"),
-    supabase.from("campuses").select("id, name, is_active").order("sort_order"),
+    supabase.from("campuses").select("id, name, is_active, country").order("sort_order"),
     supabase.from("campus_grades").select("campus_id, grade_id"),
   ]);
   const offered = new Set((matrix ?? []).map((m) => `${m.campus_id}:${m.grade_id}`));
