@@ -45,7 +45,7 @@ export async function sweepOnboarding(admin: AdminClient, now: Date = new Date()
   const { data: enrolments, error } = await admin
     .from("enrolments")
     .select(
-      "id, student_id, starts_on, campus_id, students!inner(id, legal_first_name, preferred_name, family_id, status), campuses(name, address, phone, maps_url, first_day_arrival_time), grades(name)"
+      "id, student_id, starts_on, campus_id, students!inner(id, legal_first_name, preferred_name, family_id, status), campuses(name, address, phone, whatsapp, maps_url, first_day_arrival_time), grades(name)"
     )
     .not("starts_on", "is", null)
     .in("students.status", ["onboarding", "active"]);
@@ -83,6 +83,10 @@ export async function sweepOnboarding(admin: AdminClient, now: Date = new Date()
       grade: one(e.grades)?.name ?? "",
       start_date: formatDateLong(e.starts_on),
       campus_phone: campus?.phone ?? null,
+      // The manned line. The first-day and first-week WhatsApp messages ask
+      // the family to write to it; without it they are skipped as unfilled,
+      // because the updates line that sends them is not read.
+      campus_whatsapp: campus?.whatsapp ?? null,
       campus_address: campus?.address ?? null,
       campus_maps_url: campus?.maps_url ?? null,
       arrival_time: campus?.first_day_arrival_time ? formatTime(`1970-01-01T${campus.first_day_arrival_time}Z`) : null,
