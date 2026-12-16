@@ -411,6 +411,40 @@
         "next Thursday, 8 October, from 18:30",
         "Hibiscus Learning Academy, Ext. 27, Broadhurst"
       ]
+    },
+    {
+      "key": "term_start_correction",
+      "body": "Hello {{1}}, we need to correct an earlier message from us. Term 1 at Hibiscus starts on Thursday 14 January 2027, not on 11 January. We are sorry for the mistake. If you have a question, please message us on +267 72 320 145 and we will help.",
+      "parameters": [
+        "parent_first_name"
+      ],
+      "samples": [
+        "Neo"
+      ]
+    },
+    {
+      "key": "term_dates_2027",
+      "body": "Hello {{1}}, here are the Hibiscus term dates for 2027. Term 1: 14 January to 9 April. Term 2: 18 May to 13 August. Term 3: 14 September to 3 December. The school office opens on 6 January. Please save these dates. If you have a question, message us on +267 72 320 145 and we will help.",
+      "parameters": [
+        "parent_first_name"
+      ],
+      "samples": [
+        "Neo"
+      ]
+    },
+    {
+      "key": "term_start_reminder",
+      "body": "Hello {{1}}, school starts on Thursday 14 January. We look forward to seeing {{2}} at {{3}}. If you need anything before then, message us on +267 72 320 145 and we will help.",
+      "parameters": [
+        "parent_first_name",
+        "student_names",
+        "campus"
+      ],
+      "samples": [
+        "Neo",
+        "Lesedi and Kago",
+        "Block 7"
+      ]
     }
   ]
 }

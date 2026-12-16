@@ -64,7 +64,7 @@ export function monthChoices(today: string, count = 12): MonthChoice[] {
 /**
  * The term a month belongs to: the latest offerable term that has begun by
  * the end of that month, or the first one ahead when none has. October 2026
- * is Term 3, 2026; January 2027 is Term 1, 2027 (which starts on the 11th,
+ * is Term 3, 2026; January 2027 is Term 1, 2027 (which starts on the 14th,
  * still inside January); December 2026 stays Term 3, 2026.
  *
  * Null when nothing is offerable at all, and null when the month falls
