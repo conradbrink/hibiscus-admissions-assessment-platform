@@ -175,7 +175,7 @@ export function buildVariables(graph: ApplicationGraph, links: EmailLinks, extra
     reference_to_use: paymentReferenceFor(application.child_first_name, application.child_last_name),
     assessed: application.requires_assessment ? "yes" : null,
     no_assessment: application.requires_assessment ? null : "yes",
-    start_date: formatDateLong(startsOn(graph.application, graph.intake)),
+    start_date: formatDateLong(startsOn(graph.application, graph.intake, graph.closures)),
   };
 }
 

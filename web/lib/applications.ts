@@ -1,6 +1,7 @@
 import "server-only";
 import type { AdminClient } from "@/lib/supabase/admin";
 import { isScholarshipCode } from "@/lib/promotions/scholarship";
+import type { ClosedDays } from "@/lib/start-month";
 import type {
   ApplicationRow,
   BookingRow,
@@ -39,6 +40,15 @@ export type ApplicationGraph = {
    * instead of by each one remembering.
    */
   scholarship: string | null;
+  /**
+   * The campus's school holidays from the chosen month on (its own and the
+   * school-wide ones), for a family that joins by the month. `startsOn` skips
+   * them, so a January starter is not told to come in on New Year's Day.
+   * Empty for a family that joins by the term, whose first day is the term's.
+   * Optional so that a graph built by hand in a test still type-checks; a
+   * graph without it skips weekends only.
+   */
+  closures?: ClosedDays[];
 };
 
 export async function loadApplicationGraph(
@@ -74,6 +84,20 @@ export async function loadApplicationGraph(
   for (const r of [contactRes, campusRes, gradeRes, intakeRes, bookingRes, promoRes]) {
     if (r.error) throw new Error(r.error.message);
   }
+
+  // Only a month has a first day to work out. Read after the batch rather
+  // than in it because it is needed by a minority of applications, and an
+  // empty list is the right answer for the rest.
+  let closures: ClosedDays[] = [];
+  if (application.start_month) {
+    const { data, error: cErr } = await admin
+      .from("school_closures")
+      .select("starts_on, ends_on")
+      .gte("ends_on", application.start_month)
+      .or(`campus_id.is.null,campus_id.eq.${application.campus_id}`);
+    if (cErr) throw new Error(cErr.message);
+    closures = data ?? [];
+  }
   const promo = Array.isArray(promoRes.data?.promotions) ? promoRes.data?.promotions[0] : promoRes.data?.promotions;
   const promoCode = promo?.code ?? null;
 
@@ -99,6 +123,7 @@ export async function loadApplicationGraph(
     // ordinary marketing deals, and a `SIBLING-10` must never make a letter
     // announce a scholarship.
     scholarship: isScholarshipCode(promoCode) ? promoCode : null,
+    closures,
   };
 }
 

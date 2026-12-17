@@ -64,7 +64,7 @@ export function monthChoices(today: string, count = 12): MonthChoice[] {
 /**
  * The term a month belongs to: the latest offerable term that has begun by
  * the end of that month, or the first one ahead when none has. October 2026
- * is Term 3, 2026; January 2027 is Term 1, 2027 (which starts on the 11th,
+ * is Term 3, 2026; January 2027 is Term 1, 2027 (which starts on the 13th,
  * still inside January); December 2026 stays Term 3, 2026.
  *
  * Null when nothing is offerable at all, and null when the month falls
@@ -95,30 +95,53 @@ export function startLabel(application: { start_month: string | null }, intake: 
   return application.start_month ? formatMonth(application.start_month) : intake.label;
 }
 
+/** Days a campus is shut, as `school_closures` holds them: first and last day, inclusive. */
+export type ClosedDays = { starts_on: string; ends_on: string };
+
 /**
- * The first school day of a month: the 1st, or the Monday after it when the
- * 1st falls on a weekend.
+ * The first school day of a month: the first weekday on or after the 1st that
+ * the campus is not closed.
  *
  * The month is what the family chose and what the letter names; this is the
  * day the child actually walks in, and it is what the first-day email, the
  * enrolment record and the export all carry. "Your child's first day is
  * Sunday 1 November" is the sentence this exists to stop.
+ *
+ * Weekends alone were not enough. Every January opens on New Year's Day,
+ * and nine families were told their child started on Friday 1 January 2027
+ * while the campus was shut for the holidays. So the campus's own school
+ * holidays are skipped too: `closed` is every `school_closures` row that
+ * applies to it (its own and the school-wide ones), already chosen by the
+ * caller. Without them only weekends are skipped.
+ *
+ * A month the holidays close from end to end is a mistake in the holidays,
+ * not a reason to start the child in the next month, so it falls back to
+ * the first weekday.
  */
-export function firstSchoolDay(month: string): string {
+export function firstSchoolDay(month: string, closed: ReadonlyArray<ClosedDays> = []): string {
   // Parsed as UTC noon so the weekday is the calendar one everywhere.
-  const d = new Date(`${month}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return month;
-  const shift = d.getUTCDay() === 0 ? 1 : d.getUTCDay() === 6 ? 2 : 0;
-  if (shift === 0) return month;
-  d.setUTCDate(d.getUTCDate() + shift);
-  return d.toISOString().slice(0, 10);
+  const first = new Date(`${month}T12:00:00Z`);
+  if (Number.isNaN(first.getTime())) return month;
+  let firstWeekday: string | null = null;
+  for (const d = new Date(first); d.getUTCMonth() === first.getUTCMonth(); d.setUTCDate(d.getUTCDate() + 1)) {
+    const dow = d.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    const day = d.toISOString().slice(0, 10);
+    firstWeekday ??= day;
+    if (!closed.some((c) => c.starts_on <= day && day <= c.ends_on)) return day;
+  }
+  return firstWeekday ?? month;
 }
 
 /**
  * The day the child starts: the first school day of the chosen month, or the
- * term's first day. The school sets term dates on weekdays already, so the
- * rolling only ever applies to a month.
+ * term's first day. The school sets term dates on school days already, so the
+ * rolling only ever applies to a month, and `closed` only matters there.
  */
-export function startsOn(application: { start_month: string | null }, intake: { starts_on: string }): string {
-  return application.start_month ? firstSchoolDay(application.start_month) : intake.starts_on;
+export function startsOn(
+  application: { start_month: string | null },
+  intake: { starts_on: string },
+  closed: ReadonlyArray<ClosedDays> = []
+): string {
+  return application.start_month ? firstSchoolDay(application.start_month, closed) : intake.starts_on;
 }

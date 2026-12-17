@@ -101,6 +101,32 @@ describe("firstSchoolDay", () => {
     // 1 August 2026 is a Saturday.
     expect(firstSchoolDay("2026-08-01")).toBe("2026-08-03");
   });
+
+  // The school-wide end-of-year holiday, as the school set it for 2027:
+  // shut until Tuesday 5 January, children back at the by-the-month campuses
+  // on Wednesday the 6th.
+  const endOfYear = [{ starts_on: "2026-12-10", ends_on: "2027-01-05" }];
+
+  it("skips the campus's holidays as well as the weekend", () => {
+    // 1 January 2027 is a Friday and New Year's Day. Nine families were told
+    // that was their child's first day.
+    expect(firstSchoolDay("2027-01-01")).toBe("2027-01-01");
+    expect(firstSchoolDay("2027-01-01", endOfYear)).toBe("2027-01-06");
+  });
+
+  it("skips a holiday on the first and keeps the next weekday", () => {
+    // Thursday 1 July 2027 is Sir Seretse Khama Day.
+    expect(firstSchoolDay("2027-07-01", [{ starts_on: "2027-07-01", ends_on: "2027-07-01" }])).toBe("2027-07-02");
+  });
+
+  it("ignores holidays that do not touch the start of the month", () => {
+    expect(firstSchoolDay("2026-10-01", endOfYear)).toBe("2026-10-01");
+    expect(firstSchoolDay("2026-11-01", [{ starts_on: "2026-11-10", ends_on: "2026-11-12" }])).toBe("2026-11-02");
+  });
+
+  it("falls back to the first weekday when the holidays cover the whole month", () => {
+    expect(firstSchoolDay("2027-02-01", [{ starts_on: "2027-01-20", ends_on: "2027-03-05" }])).toBe("2027-02-01");
+  });
 });
 
 describe("what a page calls the start", () => {
@@ -114,5 +140,11 @@ describe("what a page calls the start", () => {
     // November 2026 opens on a Sunday, so the child's first day is the 2nd.
     expect(startsOn({ start_month: "2026-11-01" }, t3_2026)).toBe("2026-11-02");
     expect(startsOn({ start_month: null }, t3_2026)).toBe("2026-09-07");
+  });
+
+  it("skips the campus's holidays for a month, and never moves a term's first day", () => {
+    const shut = [{ starts_on: "2026-12-10", ends_on: "2027-01-05" }];
+    expect(startsOn({ start_month: "2027-01-01" }, t3_2026, shut)).toBe("2027-01-06");
+    expect(startsOn({ start_month: null }, t3_2026, [{ starts_on: "2026-09-01", ends_on: "2026-09-30" }])).toBe("2026-09-07");
   });
 });

@@ -47,7 +47,7 @@ export type StudentRecordSnapshot = {
 };
 
 export function buildStudentRecord(
-  graph: Pick<ApplicationGraph, "application" | "campus" | "grade" | "intake">,
+  graph: Pick<ApplicationGraph, "application" | "campus" | "grade" | "intake" | "closures">,
   bundle: RegistrationBundle,
   payment: { request: PaymentRequestRow | null; payments: PaymentRow[] },
   now: Date = new Date()
@@ -63,7 +63,7 @@ export function buildStudentRecord(
       campus_code: graph.campus.code,
       grade: graph.grade.name,
       intake: startLabel(graph.application, graph.intake),
-      start_date: startsOn(graph.application, graph.intake),
+      start_date: startsOn(graph.application, graph.intake, graph.closures),
     },
     student: {
       legal_first_name: r?.legal_first_name ?? graph.application.child_first_name,
