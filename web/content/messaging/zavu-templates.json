@@ -461,6 +461,18 @@
         "Potch Maury Avenue",
         "+27 61 097 5213"
       ]
+    },
+    {
+      "key": "stationery_2027",
+      "body": "Hello {{1}}, the 2027 stationery packs for {{2}} are now on sale at BMS. Go to https://bmsonline.co.bw/schools, tick Hibiscus Schools under Filter by School, then choose your child's grade for 2027. On the BMS site, Stage 1 is called Std 1. If you have a question, message us on +267 72 320 145 and we will help.",
+      "parameters": [
+        "parent_first_name",
+        "student_names"
+      ],
+      "samples": [
+        "Neo",
+        "Lesedi and Kago"
+      ]
     }
   ]
 }
