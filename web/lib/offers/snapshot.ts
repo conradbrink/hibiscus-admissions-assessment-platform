@@ -91,7 +91,7 @@ function monthCodeFor(pattern: DayPattern | null): FeeCode {
 }
 
 export function buildOfferVariables(
-  graph: Pick<ApplicationGraph, "application" | "contact" | "campus" | "grade" | "intake">,
+  graph: Pick<ApplicationGraph, "application" | "contact" | "campus" | "grade" | "intake" | "closures">,
   fees: FeeSnapshot | null,
   opts: { expiresAt: Date | null; conditions: string | null; bankDetails?: string | null; now?: Date }
 ): TemplateVariables {
@@ -100,7 +100,7 @@ export function buildOfferVariables(
   // When the child starts. At a campus that runs by the month it is the month
   // the family chose and the first day is the first of it; the term recorded
   // underneath is for counting, and the letter never names it.
-  const begins = startsOn(application, intake);
+  const begins = startsOn(application, intake, graph.closures);
   const line = (code: FeeCode) => {
     const l = fees?.lines.find((x) => x.code === code);
     if (!l || !fees) return null;

@@ -106,7 +106,7 @@ export async function promoteToStudent(
         origin_application_id: app.id,
         // The first of the chosen month at a monthly campus; the term's
         // first day elsewhere.
-        starts_on: startsOn(graph.application, graph.intake),
+        starts_on: startsOn(graph.application, graph.intake, graph.closures),
       },
       { onConflict: "student_id,academic_year_id" }
     )

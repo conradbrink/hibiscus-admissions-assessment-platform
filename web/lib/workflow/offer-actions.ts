@@ -113,7 +113,7 @@ export async function onOfferDrafted(
     rendered_html: rendered.html,
     terms_html: rendered.terms,
     fees: (fees ?? {}) as unknown as Json,
-    start_date: startsOn(graph.application, graph.intake),
+    start_date: startsOn(graph.application, graph.intake, graph.closures),
     conditions,
     promotion_id: promotion?.promo.id ?? null,
     status: fees ? "pending_approval" : "draft",

@@ -293,7 +293,7 @@
         "Neo",
         "Lesedi",
         "Block 7",
-        "14 January 2027"
+        "13 January 2027"
       ],
       "button": "Get ready"
     },
@@ -311,7 +311,7 @@
         "Neo",
         "Lesedi",
         "Block 7",
-        "14 January 2027",
+        "13 January 2027",
         "birth certificate, immunisation record"
       ],
       "button": "Finish the list"
@@ -331,7 +331,7 @@
         "Neo",
         "Lesedi",
         "Block 7",
-        "14 January 2027",
+        "13 January 2027",
         "07:30",
         "+267 72 320 145"
       ],
@@ -414,7 +414,7 @@
     },
     {
       "key": "term_start_correction",
-      "body": "Hello {{1}}, we need to correct an earlier message from us. Term 1 at Hibiscus starts on Thursday 14 January 2027, not on 11 January. We are sorry for the mistake. If you have a question, please message us on +267 72 320 145 and we will help.",
+      "body": "Hello {{1}}, we need to correct an earlier message from us. Term 1 at Hibiscus starts on Wednesday 13 January 2027, not on 11 January. We are sorry for the mistake. If you have a question, please message us on +267 72 320 145 and we will help.",
       "parameters": [
         "parent_first_name"
       ],
@@ -424,7 +424,7 @@
     },
     {
       "key": "term_dates_2027",
-      "body": "Hello {{1}}, here are the Hibiscus term dates for 2027. Term 1: 14 January to 9 April. Term 2: 18 May to 13 August. Term 3: 14 September to 3 December. The school office opens on 6 January. Please save these dates. If you have a question, message us on +267 72 320 145 and we will help.",
+      "body": "Hello {{1}}, here are the Hibiscus term dates for 2027. Term 1: 13 January to 9 April. Term 2: 18 May to 13 August. Term 3: 14 September to 3 December. The school office opens on 6 January. Please save these dates. If you have a question, message us on +267 72 320 145 and we will help.",
       "parameters": [
         "parent_first_name"
       ],
@@ -434,7 +434,7 @@
     },
     {
       "key": "term_start_reminder",
-      "body": "Hello {{1}}, school starts on Thursday 14 January. We look forward to seeing {{2}} at {{3}}. If you need anything before then, message us on +267 72 320 145 and we will help.",
+      "body": "Hello {{1}}, school starts on Wednesday 13 January. We look forward to seeing {{2}} at {{3}}. If you need anything before then, message us on +267 72 320 145 and we will help.",
       "parameters": [
         "parent_first_name",
         "student_names",
@@ -444,6 +444,22 @@
         "Neo",
         "Lesedi and Kago",
         "Block 7"
+      ]
+    },
+    {
+      "key": "month_start_correction",
+      "body": "Hello {{1}}, we need to correct an earlier message from us. {{2}} starts at {{3}} on Wednesday 6 January 2027, not on Friday 1 January. We are sorry for the mistake. If you have a question, please call or message us on {{4}} and we will help.",
+      "parameters": [
+        "parent_first_name",
+        "student_names",
+        "campus",
+        "campus_phone"
+      ],
+      "samples": [
+        "Neo",
+        "Lesedi",
+        "Potch Maury Avenue",
+        "+27 61 097 5213"
       ]
     }
   ]
